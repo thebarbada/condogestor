@@ -4,171 +4,438 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#2563eb">
-<title>CondoGestor Mobile</title>
+<title>CondoGestor v2</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; }
-  .bottom-nav-item.active { color: #2563eb; }
-  .bottom-nav-item.active i { transform: scale(1.1); }
-  .bottom-nav-item i { transition: transform 0.2s; }
-  .vaga-card:active { transform: scale(0.95); }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc}
+  .bn-item.active{color:#2563eb}.bn-item.active i{transform:scale(1.1)}
+  .bn-item i{transition:transform .2s}
+  .vaga-card:active{transform:scale(.95)}
+  .modal-bg{background:rgba(0,0,0,.5)}
+  input,select,textarea{font-size:16px}
 </style>
 </head>
 <body class="bg-gray-50 h-screen flex flex-col overflow-hidden">
 
-<div id="loginScreen" class="fixed inset-0 bg-gradient-to-b from-blue-600 to-blue-800 z-50 flex flex-col justify-center p-6">
-  <div class="text-center mb-10">
-    <div class="inline-flex items-center justify-center w-20 h-20 bg-white rounded-3xl shadow-lg mb-4">
+<!-- LOGIN -->
+<div id="loginScreen" class="fixed inset-0 bg-gradient-to-b from-blue-600 to-blue-800 z-50 flex flex-col justify-center p-6 overflow-y-auto">
+  <div class="text-center mb-8">
+    <div id="loginLogo" class="inline-flex items-center justify-center w-20 h-20 bg-white rounded-3xl shadow-lg mb-4 overflow-hidden">
       <i class="fas fa-building text-blue-600 text-4xl"></i>
     </div>
-    <h1 class="text-3xl font-bold text-white">CondoGestor</h1>
+    <h1 class="text-3xl font-bold text-white" id="loginCondoName">CondoGestor</h1>
     <p class="text-blue-100 mt-2">Acesso do Colaborador</p>
   </div>
   <div class="bg-white rounded-2xl shadow-2xl p-6 space-y-4">
     <div>
-      <label class="block text-sm font-semibold text-gray-700 mb-1">Condomínio</label>
-      <select class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
-        <option>Res. Parque das Flores</option>
-        <option>Edifício Vista Mar</option>
-      </select>
-    </div>
-    <div>
       <label class="block text-sm font-semibold text-gray-700 mb-1">Usuário</label>
-      <input type="text" value="Carlos Silva" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
+      <input id="loginUser" type="text" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
     </div>
     <div>
       <label class="block text-sm font-semibold text-gray-700 mb-1">Senha</label>
-      <input type="password" value="123456" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
+      <input id="loginPass" type="password" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
     </div>
-    <button type="button" onclick="fazerLogin()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg active:bg-blue-700 transition mt-2">Entrar no Sistema</button>
+    <button type="button" onclick="fazerLogin()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg active:bg-blue-700">Entrar</button>
+    <p class="text-center text-xs text-gray-400">Gestor: admin / admin — Funcionário: carlos / 123</p>
   </div>
-  <p class="text-center text-blue-200 text-xs mt-8">Protótipo Mobile v1.0</p>
 </div>
 
+<!-- APP -->
 <div id="appScreen" class="hidden flex-col h-full">
   <header class="bg-white shadow-sm px-4 py-3 flex items-center justify-between z-10 border-b border-gray-100">
-    <div>
-      <h1 class="text-lg font-bold text-gray-800" id="headerTitle">Início</h1>
-      <p class="text-xs text-gray-500">Parque das Flores</p>
+    <div class="flex items-center gap-3">
+      <div id="headerLogo" class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0">
+        <i class="fas fa-building text-blue-600 text-sm"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-bold text-gray-800 leading-tight" id="headerTitle">Início</h1>
+        <p class="text-[11px] text-gray-500" id="headerCondo">Parque das Flores</p>
+      </div>
     </div>
-    <div class="flex items-center space-x-3">
-      <button class="relative p-2 bg-gray-100 rounded-full">
-        <i class="fas fa-bell text-gray-600"></i>
-        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center border-2 border-white">3</span>
-      </button>
-      <div class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-user text-blue-600 text-sm"></i></div>
+    <div class="flex items-center space-x-2">
+      <button onclick="mudarAba('comunicados')" class="relative p-2 bg-gray-100 rounded-full"><i class="fas fa-bell text-gray-600"></i><span id="badgeNotif" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center border-2 border-white">0</span></button>
+      <button onclick="logout()" class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-sign-out-alt text-blue-600 text-sm"></i></button>
     </div>
   </header>
-
   <main class="flex-1 overflow-y-auto pb-24 pt-4 px-4" id="mainContent"></main>
-
-  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center py-2 px-1 z-20 shadow-lg">
-    <button onclick="mudarAba('inicio', this)" class="bottom-nav-item active flex-1 flex flex-col items-center py-2 text-blue-600"><i class="fas fa-home text-xl mb-1"></i><span class="text-[10px] font-medium">Início</span></button>
-    <button onclick="mudarAba('vagas', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-car text-xl mb-1"></i><span class="text-[10px] font-medium">Vagas</span></button>
-    <button onclick="mudarAba('visitantes', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-user-friends text-xl mb-1"></i><span class="text-[10px] font-medium">Visitantes</span></button>
-    <button onclick="mudarAba('ponto', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-fingerprint text-xl mb-1"></i><span class="text-[10px] font-medium">Ponto</span></button>
-    <button onclick="mudarAba('ocorrencias', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-clipboard-list text-xl mb-1"></i><span class="text-[10px] font-medium">Ocorrências</span></button>
-  </nav>
+  <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center py-2 px-1 z-20 shadow-lg"></nav>
 </div>
 
-<div id="toast" class="fixed top-4 left-4 right-4 bg-gray-800 text-white px-4 py-3 rounded-xl shadow-2xl transform -translate-y-20 transition-transform duration-300 z-50 flex items-center gap-3">
-  <i class="fas fa-check-circle text-green-400 text-xl"></i><span id="toastMsg" class="text-sm font-medium">Mensagem</span>
+<!-- MODAL -->
+<div id="modal" class="hidden fixed inset-0 modal-bg z-40 flex items-end justify-center p-0">
+  <div class="bg-white rounded-t-3xl shadow-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+    <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-gray-800" id="modalTitle"></h3><button onclick="fecharModal()" class="text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+    <div id="modalBody"></div>
+  </div>
 </div>
+
+<div id="toast" class="fixed top-4 left-4 right-4 bg-gray-800 text-white px-4 py-3 rounded-xl shadow-2xl transform -translate-y-32 transition-transform duration-300 z-[60] flex items-center gap-3"><i class="fas fa-check-circle text-green-400 text-xl"></i><span id="toastMsg" class="text-sm font-medium"></span></div>
 
 <script>
-const vagas = [
-  { id:1, num:'01', status:'morador', info:'Apto 101 - João' },
-  { id:2, num:'02', status:'livre', info:'Disponível' },
-  { id:3, num:'03', status:'visitante', info:'Visita Apto 203 (até 18h)' },
-  { id:4, num:'04', status:'morador', info:'Apto 201 - Ana' },
-  { id:5, num:'05', status:'livre', info:'Disponível' },
-  { id:6, num:'06', status:'visitante', info:'Entrega Mercado Livre' },
-];
-const visitantes = [
-  { id:1, nome:'Pedro Henrique', apto:'203', entrada:'14:22', status:'dentro' },
-  { id:2, nome:'Entregador iFood', apto:'301', entrada:'14:45', status:'dentro' },
-  { id:3, nome:'Maria Clara', apto:'102', entrada:'13:10', saida:'14:30', status:'saiu' },
-];
-const ocorrencias = [
-  { id:1, tipo:'Manutenção', texto:'Elevador social com barulho estranho.', hora:'14:30', status:'pendente' },
-  { id:2, tipo:'Passagem', texto:'Turno iniciado sem pendências.', hora:'07:00', status:'ok' },
-];
+// ============ DADOS ============
+const KEY='condogestor_v2';
+let DB;
+function defaults(){
+  return {
+    config:{nome:'Residencial Parque das Flores',logo:null,apartamentos:40,vagasTotais:6,vagasVisita:2},
+    funcionarios:[
+      {id:1,matricula:'FUNC-001',nome:'Carlos Silva',cpf:'123.456.789-00',cargo:'Porteiro',salario:2450,login:'carlos',senha:'123',escala:['Dia','Noite','Folga','Dia','Noite','Folga','Folga']},
+      {id:2,matricula:'FUNC-002',nome:'João Pereira',cpf:'987.654.321-00',cargo:'Zelador',salario:2100,login:'joao',senha:'123',escala:['Dia','Dia','Dia','Dia','Dia','Folga','Folga']}
+    ],
+    vagas:[],visitantes:[],ocorrencias:[],comunicados:[],pontos:[]
+  };
+}
+function load(){try{DB=JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){DB=defaults()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function genVagas(){
+  DB.vagas=[];let n=1;
+  for(let i=0;i<DB.config.vagasTotais-DB.config.vagasVisita;i++){DB.vagas.push({id:n,num:String(n).padStart(2,'0'),status:'livre',info:'Disponível'});n++}
+  for(let i=0;i<DB.config.vagasVisita;i++){DB.vagas.push({id:n,num:'V'+i,status:'livre',info:'Visitante disponível'});n++}
+}
+function uid(){return Date.now()+Math.floor(Math.random()*1000)}
 
+// ============ SESSÃO ============
+let USER=null;
 function fazerLogin(){
+  const u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value;
+  if(u==='admin'&&p==='admin'){USER={perfil:'gestor',nome:'Administrador'};entrou();return}
+  const f=DB.funcionarios.find(x=>x.login===u&&x.senha===p);
+  if(f){USER={perfil:'func',id:f.id,nome:f.nome,cargo:f.cargo};entrou();return}
+  mostrarToast('Usuário ou senha inválidos','error');
+}
+function entrou(){
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
   document.getElementById('appScreen').classList.add('flex');
-  renderInicio(); mostrarToast('Bem-vindo, Carlos!');
+  montarNav();mudarAba(USER.perfil==='gestor'?'inicio':'inicio',document.querySelector('.bn-item'));
 }
-function mudarAba(aba, btn){
-  document.querySelectorAll('.bottom-nav-item').forEach(b=>{b.classList.remove('active','text-blue-600');b.classList.add('text-gray-400');});
-  btn.classList.add('active','text-blue-600'); btn.classList.remove('text-gray-400');
-  const t={inicio:'Início',vagas:'Estacionamento',visitantes:'Visitantes',ponto:'Registro de Ponto',ocorrencias:'Ocorrências'};
-  document.getElementById('headerTitle').textContent=t[aba];
-  ({inicio:renderInicio,vagas:renderVagas,visitantes:renderVisitantes,ponto:renderPonto,ocorrencias:renderOcorrencias})[aba]();
+function logout(){USER=null;document.getElementById('appScreen').classList.remove('flex');document.getElementById('appScreen').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('loginUser').value='';document.getElementById('loginPass').value=''}
+
+// ============ NAV ============
+function montarNav(){
+  const nav=document.getElementById('bottomNav');
+  let items;
+  if(USER.perfil==='gestor'){
+    items=[['inicio','fa-home','Início'],['func','fa-users','Equipe'],['ponto','fa-clock','Ponto'],['config','fa-cog','Config']];
+  }else{
+    items=[['inicio','fa-home','Início'],['vagas','fa-car','Vagas'],['visitantes','fa-user-friends','Visitantes'],['ponto','fa-fingerprint','Ponto'],['ocorrencias','fa-clipboard-list','Ocorr.']];
+  }
+  nav.innerHTML=items.map((it,i)=>`<button onclick="mudarAba('${it[0]}',this)" class="bn-item ${i===0?'active text-blue-600':'text-gray-400'} flex-1 flex flex-col items-center py-2"><i class="fas ${it[1]} text-xl mb-1"></i><span class="text-[10px] font-medium">${it[2]}</span></button>`).join('');
 }
-function renderInicio(){
-  const livres=vagas.filter(v=>v.status==='livre').length, dentro=visitantes.filter(v=>v.status==='dentro').length;
+function mudarAba(aba,btn){
+  if(btn){document.querySelectorAll('.bn-item').forEach(b=>{b.classList.remove('active','text-blue-600');b.classList.add('text-gray-400')});btn.classList.add('active','text-blue-600');btn.classList.remove('text-gray-400')}
+  const t={inicio:'Início',func:'Equipe',ponto:USER.perfil==='gestor'?'Ponto (Equipe)':'Registro de Ponto',config:'Configurações',vagas:'Estacionamento',visitantes:'Visitantes',ocorrencias:'Ocorrências',comunicados:'Comunicados'};
+  document.getElementById('headerTitle').textContent=t[aba]||'Início';
+  const R={inicio:abaInicio,func:abaFunc,ponto:abaPonto,config:abaConfig,vagas:abaVagas,visitantes:abaVisitantes,ocorrencias:abaOcorrencias,comunicados:abaComunicados};
+  (R[aba]||abaInicio)();
+}
+
+// ============ HELPERS ============
+function esc(s){return String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hoje(){return new Date().toLocaleDateString('pt-BR')}
+function agora(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function diaSemana(){return new Date().getDay()} //0=dom
+const TURNOS={Dia:'07:00-19:00',Noite:'19:00-07:00',Folga:'Folga'};
+
+// ============ GESTOR: INÍCIO ============
+function abaInicio(){
+  if(USER.perfil==='gestor'){
+    const f=DB.funcionarios.length,v=DB.vagas.filter(x=>x.status==='livre').length,vis=DB.visitantes.filter(x=>x.status==='dentro').length,oc=DB.ocorrencias.filter(x=>x.status==='pendente').length;
+    document.getElementById('mainContent').innerHTML=`
+    <div class="grid grid-cols-2 gap-3 mb-6">
+      ${stat('Equipe',f,'fa-users','blue')}${stat('Vagas Livres',v+'/'+DB.vagas.length,'fa-car','green')}${stat('Visitantes',vis,'fa-user-friends','yellow')}${stat('Ocorr. Abertas',oc,'fa-exclamation','red')}
+    </div>
+    <h3 class="font-bold text-gray-800 mb-3 text-sm">Ações</h3>
+    <div class="space-y-3">
+      ${acao('Cadastrar Funcionário','fa-user-plus','blue',"formFunc()")}
+      ${acao('Configurar Condomínio','fa-cog','purple',"mudarAba('config',document.querySelectorAll('.bn-item')[3])")}
+      ${acao('Ver Ponto da Equipe','fa-clock','green',"mudarAba('ponto',document.querySelectorAll('.bn-item')[2])")}
+    </div>
+    <h3 class="font-bold text-gray-800 mt-6 mb-3 text-sm">Últimas Ocorrências</h3>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100">${DB.ocorrencias.slice(-3).reverse().map(o=>`<div class="p-4"><p class="text-sm font-semibold text-gray-800">${esc(o.tipo)}</p><p class="text-xs text-gray-500 mt-1">${esc(o.texto)}</p></div>`).join('')||'<p class="p-4 text-sm text-gray-400">Nenhuma ocorrência.</p>'}</div>`;
+  }else{
+    const f=DB.funcionarios.find(x=>x.id===USER.id);const ds=diaSemana();const escHoje=f.escala[ds];
+    document.getElementById('mainContent').innerHTML=`
+    <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6 shadow-lg">
+      <p class="text-blue-100 text-sm">Olá, ${esc(f.nome)} 👋</p>
+      <p class="text-2xl font-bold mt-1">Hoje: ${escHoje==='Folga'?'FOLGA 🎉':'Trabalho — '+TURNOS[escHoje]}</p>
+      <p class="text-blue-100 text-xs mt-2">Sua escala semanal aparece abaixo.</p>
+    </div>
+    <h3 class="font-bold text-gray-800 mb-3 text-sm">Minha Escala</h3>
+    <div class="grid grid-cols-7 gap-1 mb-6">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i)=>`<div class="text-center ${i===ds?'ring-2 ring-blue-500 rounded-xl':''}"><p class="text-[10px] text-gray-400">${d}</p><p class="text-[10px] font-bold mt-1 ${f.escala[i]==='Folga'?'text-green-600':f.escala[i]==='Noite'?'text-indigo-600':'text-blue-600'}">${f.escala[i]==='Folga'?'FOL':f.escala[i]==='Dia'?'DIA':'NOI'}</p></div>`).join('')}</div>
+    <h3 class="font-bold text-gray-800 mb-3 text-sm">Ações Rápidas</h3>
+    <div class="space-y-3">
+      ${acao('Bater Ponto','fa-fingerprint','green',"mudarAba('ponto',document.querySelectorAll('.bn-item')[3])")}
+      ${acao('Registrar Visitante','fa-user-plus','blue',"mudarAba('visitantes',document.querySelectorAll('.bn-item')[2])")}
+      ${acao('Nova Ocorrência','fa-pen','yellow',"mudarAba('ocorrencias',document.querySelectorAll('.bn-item')[4])")}
+    </div>
+    <h3 class="font-bold text-gray-800 mt-6 mb-3 text-sm">Comunicados</h3>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100">${DB.comunicados.slice(-3).reverse().map(c=>`<div class="p-4"><p class="text-sm font-semibold text-gray-800">${esc(c.titulo)}</p>${c.resposta?`<p class="text-xs text-blue-600 mt-1"><i class="fas fa-reply mr-1"></i>${esc(c.resposta)}</p>`:''}</div>`).join('')||'<p class="p-4 text-sm text-gray-400">Nenhum comunicado.</p>'}</div>`;
+  }
+}
+function stat(label,val,icon,cor){return`<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="w-9 h-9 bg-${cor}-100 rounded-xl flex items-center justify-center mb-2"><i class="fas ${icon} text-${cor}-600"></i></div><p class="text-xl font-bold text-gray-800">${val}</p><p class="text-xs text-gray-500">${label}</p></div>`}
+functionacao(label,icon,cor,fn){return`<button onclick="${fn}" class="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50"><div class="w-12 h-12 bg-${cor}-500 rounded-xl flex items-center justify-center text-white"><i class="fas ${icon} text-xl"></i></div><div class="text-left flex-1"><p class="font-bold text-gray-800">${label}</p></div><i class="fas fa-chevron-right text-gray-300"></i></button>`}
+
+// ============ GESTOR: EQUIPE ============
+function abaFunc(){
   document.getElementById('mainContent').innerHTML=`
-  <div class="grid grid-cols-2 gap-3 mb-6">
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-car text-blue-600"></i></div><p class="text-2xl font-bold text-gray-800">${livres}/${vagas.length}</p><p class="text-xs text-gray-500">Vagas Livres</p></div>
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-user-friends text-green-600"></i></div><p class="text-2xl font-bold text-gray-800">${dentro}</p><p class="text-xs text-gray-500">Visitantes no Local</p></div>
-  </div>
-  <h3 class="font-bold text-gray-800 mb-3 text-sm">Ações Rápidas</h3>
-  <div class="space-y-3 mb-6">
-    <button onclick="mudarAba('visitantes',document.querySelectorAll('.bottom-nav-item')[2])" class="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50"><div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-white"><i class="fas fa-user-plus text-xl"></i></div><div class="text-left flex-1"><p class="font-bold text-gray-800">Registrar Visitante</p><p class="text-xs text-gray-500">Entrada de pessoas ou entregas</p></div><i class="fas fa-chevron-right text-gray-300"></i></button>
-    <button onclick="mudarAba('ponto',document.querySelectorAll('.bottom-nav-item')[3])" class="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50"><div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center text-white"><i class="fas fa-fingerprint text-xl"></i></div><div class="text-left flex-1"><p class="font-bold text-gray-800">Bater Ponto</p><p class="text-xs text-gray-500">Registrar entrada ou saída</p></div><i class="fas fa-chevron-right text-gray-300"></i></button>
-    <button onclick="mudarAba('ocorrencias',document.querySelectorAll('.bottom-nav-item')[4])" class="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50"><div class="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center text-white"><i class="fas fa-pen text-xl"></i></div><div class="text-left flex-1"><p class="font-bold text-gray-800">Nova Ocorrência</p><p class="text-xs text-gray-500">Registrar fato no livro digital</p></div><i class="fas fa-chevron-right text-gray-300"></i></button>
-  </div>
-  <h3 class="font-bold text-gray-800 mb-3 text-sm">Últimos Avisos</h3>
-  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100">
-    ${ocorrencias.map(o=>`<div class="p-4 flex gap-3"><div class="w-2 h-2 rounded-full ${o.status==='pendente'?'bg-yellow-500':'bg-green-500'} mt-2 flex-shrink-0"></div><div><p class="text-sm font-semibold text-gray-800">${o.tipo}</p><p class="text-xs text-gray-500 mt-1">${o.texto}</p><p class="text-[10px] text-gray-400 mt-2">${o.hora}</p></div></div>`).join('')}
-  </div>`;
+  <button onclick="formFunc()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2"><i class="fas fa-user-plus"></i> Cadastrar Funcionário</button>
+  <div class="space-y-3">${DB.funcionarios.map(f=>`
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+      <div class="flex justify-between items-start">
+        <div><p class="font-bold text-gray-800">${esc(f.nome)}</p><p class="text-xs text-gray-500">${esc(f.cargo)} • ${esc(f.matricula)}</p></div>
+        <button onclick="editarFunc(${f.id})" class="text-blue-600 text-sm"><i class="fas fa-pen"></i></button>
+      </div>
+      <div class="flex justify-between items-center mt-3 pt-3 border-t border-gray-50">
+        <span class="text-xs text-gray-500">Login: ${esc(f.login)}</span>
+        <span class="text-sm font-bold text-green-600">R$ ${f.salario.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+      </div>
+    </div>`).join('')}</div>`;
 }
-function renderVagas(){
+function formFunc(id){
+  const f=id?DB.funcionarios.find(x=>x.id===id):null;
+  const dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  document.getElementById('modalTitle').textContent=f?'Editar Funcionário':'Cadastrar Funcionário';
+  document.getElementById('modalBody').innerHTML=`
+  <form onsubmit="salvarFunc(event,${id||'null'})" class="space-y-3">
+    <input name="nome" required value="${f?esc(f.nome):''}" placeholder="Nome completo" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+    <div class="grid grid-cols-2 gap-3">
+      <input name="cpf" required value="${f?esc(f.cpf):''}" placeholder="CPF" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+      <input name="matricula" required value="${f?esc(f.matricula):'FUNC-000'}" placeholder="Matrícula" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+    </div>
+    <input name="cargo" required value="${f?esc(f.cargo):''}" placeholder="Cargo (ex: Porteiro)" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+    <input name="salario" required type="number" step="0.01" value="${f?f.salario:''}" placeholder="Salário (R$)" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+    <div class="grid grid-cols-2 gap-3">
+      <input name="login" required value="${f?esc(f.login):''}" placeholder="Login" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+      <input name="senha" required value="${f?esc(f.senha):''}" placeholder="Senha" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+    </div>
+    <p class="text-sm font-semibold text-gray-700 mt-2">Escala Semanal</p>
+    <div class="space-y-2">${dias.map((d,i)=>`<div class="flex items-center gap-2"><span class="w-10 text-xs font-semibold text-gray-600">${d}</span><select name="esc${i}" class="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm">${['Dia','Noite','Folga'].map(o=>`<option ${f&&f.escala[i]===o?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div>
+    <button type="submit" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold mt-2">Salvar</button>
+  </form>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function salvarFunc(e,id){
+  e.preventDefault();const d=new FormData(e.target);
+  const obj={nome:d.get('nome'),cpf:d.get('cpf'),matricula:d.get('matricula'),cargo:d.get('cargo'),salario:parseFloat(d.get('salario')),login:d.get('login'),senha:d.get('senha'),escala:[0,1,2,3,4,5,6].map(i=>d.get('esc'+i))};
+  if(id){Object.assign(DB.funcionarios.find(x=>x.id===id),obj)}else{obj.id=uid();DB.funcionarios.push(obj)}
+  save();fecharModal();abaFunc();mostrarToast('Funcionário salvo!');
+}
+function editarFunc(id){formFunc(id)}
+
+// ============ GESTOR: PONTO ============
+function abaPonto(){
+  if(USER.perfil==='gestor'){
+    document.getElementById('mainContent').innerHTML=`
+    <p class="text-sm text-gray-500 mb-4">Registros de hoje (${hoje()})</p>
+    <div class="space-y-3">${DB.funcionarios.map(f=>{
+      const p=DB.pontos.find(x=>x.funcId===f.id&&x.data===hoje());
+      return`<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+        <div class="flex justify-between items-start"><div><p class="font-bold text-gray-800 text-sm">${esc(f.nome)}</p><p class="text-xs text-gray-500">${esc(f.cargo)}</p></div>
+        ${p?`<button onclick="editarPonto(${f.id})" class="text-xs bg-yellow-50 text-yellow-700 px-3 py-1 rounded-lg font-semibold"><i class="fas fa-pen mr-1"></i>Corrigir</button>`:'<span class="text-xs text-gray-400">Sem registro</span>'}</div>
+        ${p?`<div class="grid grid-cols-4 gap-2 mt-3 text-center"><div><p class="text-[10px] text-gray-400">Entr.</p><p class="text-sm font-bold">${p.entrada||'-'}</p></div><div><p class="text-[10px] text-gray-400">Alm. S.</p><p class="text-sm font-bold">${p.almocoSaida||'-'}</p></div><div><p class="text-[10px] text-gray-400">Alm. V.</p><p class="text-sm font-bold">${p.almocoVolta||'-'}</p></div><div><p class="text-[10px] text-gray-400">Saída</p><p class="text-sm font-bold">${p.saida||'-'}</p></div></div>`:''}
+      </div>`}).join('')}</div>`;
+  }else{
+    const f=DB.funcionarios.find(x=>x.id===USER.id);const p=DB.pontos.find(x=>x.funcId===f.id&&x.data===hoje())||{};
+    document.getElementById('mainContent').innerHTML=`
+    <div class="bg-white w-full p-6 rounded-3xl shadow-sm border border-gray-100 text-center mb-6"><p class="text-sm text-gray-500 mb-1">Horário Atual</p><p class="text-5xl font-bold text-gray-800">${agora()}</p><div class="flex items-center justify-center gap-2 mt-4 text-green-600 bg-green-50 py-2 px-4 rounded-full mx-auto w-fit"><i class="fas fa-map-marker-alt text-xs"></i><span class="text-xs font-semibold">GPS Validado</span></div></div>
+    <div class="grid grid-cols-2 gap-3 w-full mb-4">
+      <button onclick="bater('entrada')" class="bg-green-500 text-white p-4 rounded-2xl shadow-lg flex flex-col items-center gap-1 active:bg-green-600"><i class="fas fa-sign-in-alt text-2xl"></i><span class="font-bold text-sm">Entrada</span></button>
+      <button onclick="bater('almocoSaida')" class="bg-yellow-500 text-white p-4 rounded-2xl shadow-lg flex flex-col items-center gap-1 active:bg-yellow-600"><i class="fas fa-utensils text-2xl"></i><span class="font-bold text-sm">Almoço</span></button>
+      <button onclick="bater('almocoVolta')" class="bg-orange-500 text-white p-4 rounded-2xl shadow-lg flex flex-col items-center gap-1 active:bg-orange-600"><i class="fas fa-utensils text-2xl"></i><span class="font-bold text-sm">Volta</span></button>
+      <button onclick="bater('saida')" class="bg-red-500 text-white p-4 rounded-2xl shadow-lg flex flex-col items-center gap-1 active:bg-red-600"><i class="fas fa-sign-out-alt text-2xl"></i><span class="font-bold text-sm">Saída</span></button>
+    </div>
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="flex justify-between items-center"><p class="font-bold text-gray-800 text-sm">Salário: <span id="salVal" class="${window.__hide?'blur-sm select-none':''} text-green-600">R$ ${f.salario.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></p><button onclick="toggleSal()" class="text-gray-400 px-2"><i class="fas ${window.__hide?'fa-eye-slash':'fa-eye'}"></i></button></div></div>
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mt-3"><p class="font-bold text-gray-800 text-sm mb-2">Hoje</p><div class="grid grid-cols-4 gap-2 text-center"><div><p class="text-[10px] text-gray-400">Entr.</p><p class="text-sm font-bold">${p.entrada||'-'}</p></div><div><p class="text-[10px] text-gray-400">Alm.S</p><p class="text-sm font-bold">${p.almocoSaida||'-'}</p></div><div><p class="text-[10px] text-gray-400">Alm.V</p><p class="text-sm font-bold">${p.almocoVolta||'-'}</p></div><div><p class="text-[10px] text-gray-400">Saída</p><p class="text-sm font-bold">${p.saida||'-'}</p></div></div></div>`;
+  }
+}
+window.__hide=false;
+function toggleSal(){window.__hide=!window.__hide;const el=document.getElementById('salVal');if(el)el.classList.toggle('blur-sm',window.__hide);const ic=document.querySelector('#mainContent button i');if(ic)ic.className='fas '+(window.__hide?'fa-eye-slash':'fa-eye')}
+function bater(tipo){
+  const p=DB.pontos.find(x=>x.funcId===USER.id&&x.data===hoje());
+  if(!p)DB.pontos.push({funcId:USER.id,data:hoje(),[tipo]:agora()});else p[tipo]=agora();
+  save();abaPonto();mostrarToast(tipo==='entrada'?'Entrada registrada!':tipo==='saida'?'Saída registrada!':'Intervalo registrado!');
+}
+function editarPonto(id){
+  const p=DB.pontos.find(x=>x.funcId===id&&x.data===hoje());
+  document.getElementById('modalTitle').textContent='Corrigir Ponto';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="salvarPonto(event,${id})" class="space-y-3">
+    <input name="entrada" value="${p.entrada||''}" placeholder="Entrada (07:00)" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">
+    <input name="almocoSaida" value="${p.almocoSaida||''}" placeholder="Saída Almoço" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">
+    <input name="almocoVolta" value="${p.almocoVolta||''}" placeholder="Volta Almoço" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">
+    <input name="saida" value="${p.saida||''}" placeholder="Saída" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">
+    <button class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar Correção</button></form>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function salvarPonto(e,id){e.preventDefault();const d=new FormData(e.target);const p=DB.pontos.find(x=>x.funcId===id&&x.data===hoje());['entrada','almocoSaida','almocoVolta','saida'].forEach(k=>p[k]=d.get(k));save();fecharModal();abaPonto();mostrarToast('Ponto corrigido!')}
+
+// ============ GESTOR: CONFIG ============
+function abaConfig(){
+  const c=DB.config;
+  document.getElementById('mainContent').innerHTML=`
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
+    <p class="font-bold text-gray-800 mb-3 text-sm">Identidade</p>
+    <div class="flex items-center gap-4 mb-4">
+      <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center overflow-hidden">${c.logo?`<img src="${c.logo}" class="w-full h-full object-cover">`:'<i class="fas fa-image text-gray-400 text-xl"></i>'}</div>
+      <label class="text-sm font-semibold text-blue-600 cursor-pointer"><i class="fas fa-upload mr-1"></i>Enviar Logo<input type="file" accept="image/*" onchange="uploadLogo(this)" class="hidden"></label>
+    </div>
+    <input id="cfgNome" value="${esc(c.nome)}" placeholder="Nome do Condomínio" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+  </div>
+  <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
+    <p class="font-bold text-gray-800 mb-3 text-sm">Estrutura</p>
+    <label class="text-xs text-gray-500">Apartamentos</label>
+    <input id="cfgApt" type="number" value="${c.apartamentos}" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl mb-3">
+    <label class="text-xs text-gray-500">Total de Vagas</label>
+    <input id="cfgVagas" type="number" value="${c.vagasTotais}" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl mb-3">
+    <label class="text-xs text-gray-500">Vagas de Visita</label>
+    <input id="cfgVVis" type="number" value="${c.vagasVisita}" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">
+  </div>
+  <button onclick="salvarConfig()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg">Salvar Configurações</button>`;
+}
+function uploadLogo(input){
+  const file=input.files[0];if(!file)return;
+  const img=new Image();img.onload=()=>{
+    const cv=document.createElement('canvas');const max=200;let w=img.width,h=img.height;
+    if(w>h){if(w>max){h=h*max/w;w=max}}else{if(h>max){w=w*max/h;h=max}}
+    cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
+    DB.config.logo=cv.toDataURL('image/jpeg',0.7);save();aplicarLogo();abaConfig();mostrarToast('Logo atualizado!');
+  };img.src=URL.createObjectURL(file);
+}
+function aplicarLogo(){
+  const c=DB.config.logo;
+  const h=document.getElementById('headerLogo');const l=document.getElementById('loginLogo');
+  if(c){h.innerHTML=`<img src="${c}" class="w-full h-full object-cover">`;l.innerHTML=`<img src="${c}" class="w-full h-full object-cover">`}
+  document.getElementById('headerCondo').textContent=DB.config.nome;
+  document.getElementById('loginCondoName').textContent=DB.config.nome;
+}
+function salvarConfig(){
+  DB.config.nome=document.getElementById('cfgNome').value;
+  DB.config.apartamentos=+document.getElementById('cfgApt').value;
+  DB.config.vagasTotais=+document.getElementById('cfgVagas').value;
+  DB.config.vagasVisita=+document.getElementById('cfgVVis').value;
+  genVagas();save();aplicarLogo();mostrarToast('Configurações salvas!');mudarAba('inicio',document.querySelectorAll('.bn-item')[0]);
+}
+
+// ============ FUNC: VAGAS ============
+function abaVagas(){
   document.getElementById('mainContent').innerHTML=`
   <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
-    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border border-gray-100 whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span>
-    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border border-gray-100 whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span>
-    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border border-gray-100 whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span>
+    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span>
+    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span>
+    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span>
   </div>
-  <div class="grid grid-cols-3 gap-3">
-    ${vagas.map(v=>`<div onclick="mostrarToast('Vaga ${v.num}: ${v.info}')" class="vaga-card bg-white p-4 rounded-2xl shadow-sm border border-gray-100 text-center cursor-pointer relative overflow-hidden"><div class="absolute top-0 left-0 right-0 h-1 ${v.status==='livre'?'bg-green-500':v.status==='morador'?'bg-blue-500':'bg-yellow-500'}"></div><p class="text-2xl font-bold text-gray-800 mt-1">${v.num}</p><p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold tracking-wider">${v.status}</p></div>`).join('')}
-  </div>`;
+  <div class="grid grid-cols-3 gap-3">${DB.vagas.map(v=>`
+    <div onclick="detalheVaga(${v.id})" class="vaga-card bg-white p-4 rounded-2xl shadow-sm border border-gray-100 text-center relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 ${v.status==='livre'?'bg-green-500':v.status==='morador'?'bg-blue-500':'bg-yellow-500'}"></div>
+      <p class="text-2xl font-bold text-gray-800 mt-1">${v.num}</p>
+      <p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold">${v.status}</p>
+    </div>`).join('')}</div>`;
 }
-function renderVisitantes(){
+function detalheVaga(id){
+  const v=DB.vagas.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent='Vaga '+v.num;
+  document.getElementById('modalBody').innerHTML=`
+  <p class="text-sm text-gray-500 mb-4">${esc(v.info)}</p>
+  <div class="space-y-2">
+    <button onclick="setVaga(${id},'livre')" class="w-full py-3 rounded-xl bg-green-500 text-white font-bold">LIVRE</button>
+    <button onclick="setVaga(${id},'morador')" class="w-full py-3 rounded-xl bg-blue-500 text-white font-bold">MORADOR</button>
+    <button onclick="setVaga(${id},'visitante')" class="w-full py-3 rounded-xl bg-yellow-500 text-white font-bold">VISITANTE</button>
+  </div>
+  <input id="vagaInfo" placeholder="Ex: Apto 203 / até 18h" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-3">
+  <button onclick="salvarVagaInfo(${id})" class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold mt-2">Salvar Detalhe</button>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function setVaga(id,st){const v=DB.vagas.find(x=>x.id===id);v.status=st;if(st==='livre')v.info='Disponível';save();fecharModal();abaVagas();mostrarToast('Vaga '+v.num+' → '+st)}
+function salvarVagaInfo(id){const v=DB.vagas.find(x=>x.id===id);v.info=document.getElementById('vagaInfo').value||v.info;save();fecharModal();abaVagas();mostrarToast('Vaga atualizada!')}
+
+// ============ FUNC: VISITANTES ============
+function abaVisitantes(){
+  const dentro=DB.visitantes.filter(v=>v.status==='dentro');
   document.getElementById('mainContent').innerHTML=`
-  <button onclick="mostrarToast('Formulário de visita aberto!')" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2 active:bg-blue-700"><i class="fas fa-plus"></i> Registrar Nova Visita</button>
-  <h3 class="font-bold text-gray-800 mb-3 text-sm">No local agora (${visitantes.filter(v=>v.status==='dentro').length})</h3>
-  <div class="space-y-3">
-    ${visitantes.filter(v=>v.status==='dentro').map(v=>`<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-user text-gray-500"></i></div><div><p class="font-bold text-gray-800 text-sm">${v.nome}</p><p class="text-xs text-gray-500">Apto ${v.apto} • Entrou ${v.entrada}</p></div></div><button onclick="mostrarToast('Saída registrada!')" class="text-xs bg-red-50 text-red-600 px-3 py-2 rounded-lg font-semibold">Liberar</button></div>`).join('')}
-  </div>`;
+  <button onclick="formVisitante()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2"><i class="fas fa-plus"></i> Registrar Visita</button>
+  <h3 class="font-bold text-gray-800 mb-3 text-sm">No local agora (${dentro.length})</h3>
+  <div class="space-y-3">${dentro.map(v=>`<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-user text-gray-500"></i></div><div><p class="font-bold text-gray-800 text-sm">${esc(v.nome)}</p><p class="text-xs text-gray-500">Apto ${esc(v.apto)} • ${v.entrada}</p></div></div><button onclick="liberarVisita(${v.id})" class="text-xs bg-red-50 text-red-600 px-3 py-2 rounded-lg font-semibold">Liberar</button></div>`).join('')||'<p class="text-sm text-gray-400">Nenhum visitante.</p>'}</div>`;
 }
-function renderPonto(){
-  const agora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function formVisitante(){
+  document.getElementById('modalTitle').textContent='Registrar Visita';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="salvarVisitante(event)" class="space-y-3">
+    <input name="nome" required placeholder="Nome do visitante" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">
+    <input name="apto" required placeholder="Apartamento destino" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">
+    <button class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Registrar Entrada</button></form>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function salvarVisitante(e){e.preventDefault();const d=new FormData(e.target);DB.visitantes.push({id:uid(),nome:d.get('nome'),apto:d.get('apto'),entrada:agora(),status:'dentro'});save();fecharModal();abaVisitantes();mostrarToast('Visita registrada!')}
+function liberarVisita(id){const v=DB.visitantes.find(x=>x.id===id);v.status='saiu';v.saida=agora();save();abaVisitantes();mostrarToast('Saída registrada!')}
+
+// ============ FUNC: OCORRÊNCIAS ============
+function abaOcorrencias(){
   document.getElementById('mainContent').innerHTML=`
-  <div class="flex flex-col items-center pt-4">
-    <div class="bg-white w-full p-6 rounded-3xl shadow-sm border border-gray-100 text-center mb-6"><p class="text-sm text-gray-500 mb-1">Horário Atual</p><p class="text-5xl font-bold text-gray-800 tracking-tight">${agora}</p><div class="flex items-center justify-center gap-2 mt-4 text-green-600 bg-green-50 py-2 px-4 rounded-full mx-auto w-fit"><i class="fas fa-map-marker-alt text-xs"></i><span class="text-xs font-semibold">GPS Validado no Condomínio</span></div></div>
-    <div class="grid grid-cols-2 gap-4 w-full">
-      <button onclick="mostrarToast('Entrada registrada!')" class="bg-green-500 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center gap-2 active:bg-green-600"><i class="fas fa-sign-in-alt text-3xl"></i><span class="font-bold">Entrada</span></button>
-      <button onclick="mostrarToast('Saída registrada!')" class="bg-red-500 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center gap-2 active:bg-red-600"><i class="fas fa-sign-out-alt text-3xl"></i><span class="font-bold">Saída</span></button>
-    </div>
-    <div class="w-full mt-8 bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><p class="font-bold text-gray-800 text-sm mb-3">Resumo do Dia</p><div class="flex justify-between items-center py-2 border-b border-gray-100"><span class="text-sm text-gray-500">Horas trabalhadas</span><span class="font-bold text-gray-800">04:32</span></div><div class="flex justify-between items-center py-2"><span class="text-sm text-gray-500">Prévia salarial (mês)</span><span class="font-bold text-green-600">R$ 2.847,50</span></div></div>
-  </div>`;
+  <button onclick="formOcorrencia()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2"><i class="fas fa-plus"></i> Nova Ocorrência</button>
+  <div class="space-y-3">${DB.ocorrencias.slice().reverse().map(o=>`
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+      <div class="flex justify-between items-start mb-2"><span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg">${esc(o.tipo)}</span><span class="text-xs text-gray-400">${o.hora}</span></div>
+      <p class="text-sm text-gray-700 mb-2">${esc(o.texto)}</p>
+      <p class="text-[10px] text-gray-400 mb-2">${esc(o.autor)}</p>
+      ${o.resposta?`<div class="bg-blue-50 p-3 rounded-xl text-xs text-blue-800"><i class="fas fa-reply mr-1"></i><b>Gestor:</b> ${esc(o.resposta)}</div>`:''}
+      ${o.status==='pendente'?`<button onclick="responderOcorrencia(${o.id})" class="text-xs text-blue-600 font-semibold mt-2"><i class="fas fa-reply mr-1"></i>Responder</button>`:''}
+    </div>`).join('')||'<p class="text-sm text-gray-400">Nenhuma ocorrência.</p>'}</div>`;
 }
-function renderOcorrencias(){
+function formOcorrencia(){
+  document.getElementById('modalTitle').textContent='Nova Ocorrência';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="salvarOcorrencia(event)" class="space-y-3">
+    <select name="tipo" class="w-full px-4 py-3 bg-gray-50 border rounded-xl"><option>Ocorrência</option><option>Manutenção</option><option>Passagem</option><option>Segurança</option></select>
+    <textarea name="texto" required rows="3" placeholder="Descreva o fato..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl"></textarea>
+    <button class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar</button></form>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function salvarOcorrencia(e){e.preventDefault();const d=new FormData(e.target);DB.ocorrencias.push({id:uid(),tipo:d.get('tipo'),texto:d.get('texto'),hora:agora(),autor:USER.nome,status:'pendente'});save();fecharModal();abaOcorrencias();mostrarToast('Ocorrência salva!')}
+function responderOcorrencia(id){
+  document.getElementById('modalTitle').textContent='Responder Ocorrência';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="salvarRespostaOcor(event,${id})" class="space-y-3"><textarea name="resposta" required rows="3" placeholder="Sua resposta..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl"></textarea><button class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Enviar</button></form>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function salvarRespostaOcor(e,id){e.preventDefault();const o=DB.ocorrencias.find(x=>x.id===id);o.resposta=new FormData(e.target).get('resposta');o.status='resolvida';save();fecharModal();abaOcorrencias();mostrarToast('Resposta enviada!')}
+
+// ============ COMUNICADOS (ambos) ============
+function abaComunicados(){
+  const isGestor=USER.perfil==='gestor';
   document.getElementById('mainContent').innerHTML=`
-  <button onclick="mostrarToast('Nova ocorrência criada!')" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2 active:bg-blue-700"><i class="fas fa-plus"></i> Nova Ocorrência</button>
-  <div class="space-y-3">
-    ${ocorrencias.map(o=>`<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="flex justify-between items-start mb-2"><span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg">${o.tipo}</span><span class="text-xs text-gray-400">${o.hora}</span></div><p class="text-sm text-gray-700 mb-3">${o.texto}</p><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${o.status==='pendente'?'bg-yellow-500':'bg-green-500'}"></span><span class="text-xs font-semibold ${o.status==='pendente'?'text-yellow-600':'text-green-600'} uppercase">${o.status==='pendente'?'Pendente':'Resolvida'}</span></div></div>`).join('')}
-  </div>`;
+  ${isGestor?`<button onclick="formComunicado()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2"><i class="fas fa-plus"></i> Novo Comunicado</button>`:''}
+  <div class="space-y-3">${DB.comunicados.slice().reverse().map(c=>`
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+      <div class="flex justify-between items-start mb-2"><h3 class="font-bold text-gray-800 text-sm">${esc(c.titulo)}</h3><span class="text-xs text-gray-400">${c.data}</span></div>
+      <p class="text-sm text-gray-600 mb-2">${esc(c.texto)}</p>
+      ${c.resposta?`<div class="bg-green-50 p-3 rounded-xl text-xs text-green-800 border-l-4 border-green-500"><i class="fas fa-check-circle mr-1"></i><b>RESPOSTA:</b> ${esc(c.resposta)}</div>`:''}
+      ${isGestor?`<button onclick="responderComunicado(${c.id})" class="text-xs text-blue-600 font-semibold mt-2"><i class="fas fa-reply mr-1"></i>${c.resposta?'Editar resposta':'Responder'}</button>`:''}
+    </div>`).join('')||'<p class="text-sm text-gray-400">Nenhum comunicado.</p>'}</div>`;
 }
-function mostrarToast(msg){
-  const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=msg;
-  t.classList.remove('-translate-y-20'); t.classList.add('translate-y-4');
-  setTimeout(()=>{t.classList.add('-translate-y-20');t.classList.remove('translate-y-4');},2500);
+function formComunicado(){
+  document.getElementById('modalTitle').textContent='Novo Comunicado';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="salvarComunicado(event)" class="space-y-3"><input name="titulo" required placeholder="Título" class="w-full px-4 py-3 bg-gray-50 border rounded-xl"><textarea name="texto" required rows="3" placeholder="Mensagem..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl"></textarea><button class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Publicar</button></form>`;
+  document.getElementById('modal').classList.remove('hidden');
 }
+function salvarComunicado(e){e.preventDefault();const d=new FormData(e.target);DB.comunicados.push({id:uid(),titulo:d.get('titulo'),texto:d.get('texto'),data:hoje(),resposta:''});save();fecharModal();abaComunicados();mostrarToast('Comunicado publicado!')}
+function responderComunicado(id){
+  const c=DB.comunicados.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent='Responder Comunicado';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="salvarRespostaCom(event,${id})" class="space-y-3"><textarea name="resposta" required rows="3" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">${esc(c.resposta)}</textarea><button class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">Fixar Resposta</button></form>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function salvarRespostaCom(e,id){e.preventDefault();DB.comunicados.find(x=>x.id===id).resposta=new FormData(e.target).get('resposta');save();fecharModal();abaComunicados();mostrarToast('Resposta fixada!')}
+
+// ============ MODAL/TOAST ============
+function fecharModal(){document.getElementById('modal').classList.add('hidden')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')fecharModal()});
+function mostrarToast(msg,tipo='success'){
+  const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;
+  t.querySelector('i').className='fas '+(tipo==='error'?'fa-times-circle text-red-400':'fa-check-circle text-green-400')+' text-xl';
+  t.classList.remove('-translate-y-32');setTimeout(()=>t.classList.add('-translate-y-32'),2500);
+}
+
+// ============ INIT ============
+load();if(!DB.vagas.length)genVagas();save();aplicarLogo();
+document.getElementById('badgeNotif').textContent=DB.comunicados.filter(c=>!c.resposta).length+DB.ocorrencias.filter(o=>o.status==='pendente').length;
 </script>
 </body>
 </html>

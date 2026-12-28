@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<title>CondoGestor Mobile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; }
+  .bottom-nav-item.active { color: #2563eb; }
+  .bottom-nav-item.active i { transform: scale(1.1); }
+  .bottom-nav-item i { transition: transform 0.2s; }
+  .vaga-card:active { transform: scale(0.95); }
+</style>
+</head>
+<body class="bg-gray-50 h-screen flex flex-col overflow-hidden">
+
+<div id="loginScreen" class="fixed inset-0 bg-gradient-to-b from-blue-600 to-blue-800 z-50 flex flex-col justify-center p-6">
+  <div class="text-center mb-10">
+    <div class="inline-flex items-center justify-center w-20 h-20 bg-white rounded-3xl shadow-lg mb-4">
+      <i class="fas fa-building text-blue-600 text-4xl"></i>
+    </div>
+    <h1 class="text-3xl font-bold text-white">CondoGestor</h1>
+    <p class="text-blue-100 mt-2">Acesso do Colaborador</p>
+  </div>
+  <div class="bg-white rounded-2xl shadow-2xl p-6 space-y-4">
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-1">Condomínio</label>
+      <select class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
+        <option>Res. Parque das Flores</option>
+        <option>Edifício Vista Mar</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-1">Usuário</label>
+      <input type="text" value="Carlos Silva" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-1">Senha</label>
+      <input type="password" value="123456" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800">
+    </div>
+    <button type="button" onclick="fazerLogin()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg active:bg-blue-700 transition mt-2">Entrar no Sistema</button>
+  </div>
+  <p class="text-center text-blue-200 text-xs mt-8">Protótipo Mobile v1.0</p>
+</div>
+
+<div id="appScreen" class="hidden flex-col h-full">
+  <header class="bg-white shadow-sm px-4 py-3 flex items-center justify-between z-10 border-b border-gray-100">
+    <div>
+      <h1 class="text-lg font-bold text-gray-800" id="headerTitle">Início</h1>
+      <p class="text-xs text-gray-500">Parque das Flores</p>
+    </div>
+    <div class="flex items-center space-x-3">
+      <button class="relative p-2 bg-gray-100 rounded-full">
+        <i class="fas fa-bell text-gray-600"></i>
+        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center border-2 border-white">3</span>
+      </button>
+      <div class="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-user text-blue-600 text-sm"></i></div>
+    </div>
+  </header>
+
+  <main class="flex-1 overflow-y-auto pb-24 pt-4 px-4" id="mainContent"></main>
+
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center py-2 px-1 z-20 shadow-lg">
+    <button onclick="mudarAba('inicio', this)" class="bottom-nav-item active flex-1 flex flex-col items-center py-2 text-blue-600"><i class="fas fa-home text-xl mb-1"></i><span class="text-[10px] font-medium">Início</span></button>
+    <button onclick="mudarAba('vagas', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-car text-xl mb-1"></i><span class="text-[10px] font-medium">Vagas</span></button>
+    <button onclick="mudarAba('visitantes', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-user-friends text-xl mb-1"></i><span class="text-[10px] font-medium">Visitantes</span></button>
+    <button onclick="mudarAba('ponto', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-fingerprint text-xl mb-1"></i><span class="text-[10px] font-medium">Ponto</span></button>
+    <button onclick="mudarAba('ocorrencias', this)" class="bottom-nav-item flex-1 flex flex-col items-center py-2 text-gray-400"><i class="fas fa-clipboard-list text-xl mb-1"></i><span class="text-[10px] font-medium">Ocorrências</span></button>
+  </nav>
+</div>
+
+<div id="toast" class="fixed top-4 left-4 right-4 bg-gray-800 text-white px-4 py-3 rounded-xl shadow-2xl transform -translate-y-20 transition-transform duration-300 z-50 flex items-center gap-3">
+  <i class="fas fa-check-circle text-green-400 text-xl"></i><span id="toastMsg" class="text-sm font-medium">Mensagem</span>
+</div>
+
+<script>
+const vagas = [
+  { id:1, num:'01', status:'morador', info:'Apto 101 - João' },
+  { id:2, num:'02', status:'livre', info:'Disponível' },
+  { id:3, num:'03', status:'visitante', info:'Visita Apto 203 (até 18h)' },
+  { id:4, num:'04', status:'morador', info:'Apto 201 - Ana' },
+  { id:5, num:'05', status:'livre', info:'Disponível' },
+  { id:6, num:'06', status:'visitante', info:'Entrega Mercado Livre' },
+];
+const visitantes = [
+  { id:1, nome:'Pedro Henrique', apto:'203', entrada:'14:22', status:'dentro' },
+  { id:2, nome:'Entregador iFood', apto:'301', entrada:'14:45', status:'dentro' },
+  { id:3, nome:'Maria Clara', apto:'102', entrada:'13:10', saida:'14:30', status:'saiu' },
+];
+const ocorrencias = [
+  { id:1, tipo:'Manutenção', texto:'Elevador social com barulho estranho.', hora:'14:30', status:'pendente' },
+  { id:2, tipo:'Passagem', texto:'Turno iniciado sem pendências.', hora:'07:00', status:'ok' },
+];
+
+function fazerLogin(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('appScreen').classList.add('flex');
+  renderInicio(); mostrarToast('Bem-vindo, Carlos!');
+}
+function mudarAba(aba, btn){
+  document.querySelectorAll('.bottom-nav-item').forEach(b=>{b.classList.remove('active','text-blue-600');b.classList.add('text-gray-400');});
+  btn.classList.add('active','text-blue-600'); btn.classList.remove('text-gray-400');
+  const t={inicio:'Início',vagas:'Estacionamento',visitantes:'Visitantes',ponto:'Registro de Ponto',ocorrencias:'Ocorrências'};
+  document.getElementById('headerTitle').textContent=t[aba];
+  ({inicio:renderInicio,vagas:renderVagas,visitantes:renderVisitantes,ponto:renderPonto,ocorrencias:renderOcorrencias})[aba]();
+}
+function renderInicio(){
+  const livres=vagas.filter(v=>v.status==='livre').length, dentro=visitantes.filter(v=>v.status==='dentro').length;
+  document.getElementById('mainContent').innerHTML=`
+  <div class="grid grid-cols-2 gap-3 mb-6">
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-car text-blue-600"></i></div><p class="text-2xl font-bold text-gray-800">${livres}/${vagas.length}</p><p class="text-xs text-gray-500">Vagas Livres</p></div>
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-user-friends text-green-600"></i></div><p class="text-2xl font-bold text-gray-800">${dentro}</p><p class="text-xs text-gray-500">Visitantes no Local</p></div>
+  </div>
+  <h3 class="font-bold text-gray-800 mb-3 text-sm">Ações Rápidas</h3>
+  <div class="space-y-3 mb-6">
+    <button onclick="mudarAba('visitantes',document.querySelectorAll('.bottom-nav-item')[2])" class="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50"><div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-white"><i class="fas fa-user-plus text-xl"></i></div><div class="text-left flex-1"><p class="font-bold text-gray-800">Registrar Visitante</p><p class="text-xs text-gray-500">Entrada de pessoas ou entregas</p></div><i class="fas fa-chevron-right text-gray-300"></i></button>
+    <button onclick="mudarAba('ponto',document.querySelectorAll('.bottom-nav-item')[3])" class="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50"><div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center text-white"><i class="fas fa-fingerprint text-xl"></i></div><div class="text-left flex-1"><p class="font-bold text-gray-800">Bater Ponto</p><p class="text-xs text-gray-500">Registrar entrada ou saída</p></div><i class="fas fa-chevron-right text-gray-300"></i></button>
+    <button onclick="mudarAba('ocorrencias',document.querySelectorAll('.bottom-nav-item')[4])" class="w-full bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 active:bg-gray-50"><div class="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center text-white"><i class="fas fa-pen text-xl"></i></div><div class="text-left flex-1"><p class="font-bold text-gray-800">Nova Ocorrência</p><p class="text-xs text-gray-500">Registrar fato no livro digital</p></div><i class="fas fa-chevron-right text-gray-300"></i></button>
+  </div>
+  <h3 class="font-bold text-gray-800 mb-3 text-sm">Últimos Avisos</h3>
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100">
+    ${ocorrencias.map(o=>`<div class="p-4 flex gap-3"><div class="w-2 h-2 rounded-full ${o.status==='pendente'?'bg-yellow-500':'bg-green-500'} mt-2 flex-shrink-0"></div><div><p class="text-sm font-semibold text-gray-800">${o.tipo}</p><p class="text-xs text-gray-500 mt-1">${o.texto}</p><p class="text-[10px] text-gray-400 mt-2">${o.hora}</p></div></div>`).join('')}
+  </div>`;
+}
+function renderVagas(){
+  document.getElementById('mainContent').innerHTML=`
+  <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
+    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border border-gray-100 whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span>
+    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border border-gray-100 whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span>
+    <span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm border border-gray-100 whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span>
+  </div>
+  <div class="grid grid-cols-3 gap-3">
+    ${vagas.map(v=>`<div onclick="mostrarToast('Vaga ${v.num}: ${v.info}')" class="vaga-card bg-white p-4 rounded-2xl shadow-sm border border-gray-100 text-center cursor-pointer relative overflow-hidden"><div class="absolute top-0 left-0 right-0 h-1 ${v.status==='livre'?'bg-green-500':v.status==='morador'?'bg-blue-500':'bg-yellow-500'}"></div><p class="text-2xl font-bold text-gray-800 mt-1">${v.num}</p><p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold tracking-wider">${v.status}</p></div>`).join('')}
+  </div>`;
+}
+function renderVisitantes(){
+  document.getElementById('mainContent').innerHTML=`
+  <button onclick="mostrarToast('Formulário de visita aberto!')" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2 active:bg-blue-700"><i class="fas fa-plus"></i> Registrar Nova Visita</button>
+  <h3 class="font-bold text-gray-800 mb-3 text-sm">No local agora (${visitantes.filter(v=>v.status==='dentro').length})</h3>
+  <div class="space-y-3">
+    ${visitantes.filter(v=>v.status==='dentro').map(v=>`<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-user text-gray-500"></i></div><div><p class="font-bold text-gray-800 text-sm">${v.nome}</p><p class="text-xs text-gray-500">Apto ${v.apto} • Entrou ${v.entrada}</p></div></div><button onclick="mostrarToast('Saída registrada!')" class="text-xs bg-red-50 text-red-600 px-3 py-2 rounded-lg font-semibold">Liberar</button></div>`).join('')}
+  </div>`;
+}
+function renderPonto(){
+  const agora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('mainContent').innerHTML=`
+  <div class="flex flex-col items-center pt-4">
+    <div class="bg-white w-full p-6 rounded-3xl shadow-sm border border-gray-100 text-center mb-6"><p class="text-sm text-gray-500 mb-1">Horário Atual</p><p class="text-5xl font-bold text-gray-800 tracking-tight">${agora}</p><div class="flex items-center justify-center gap-2 mt-4 text-green-600 bg-green-50 py-2 px-4 rounded-full mx-auto w-fit"><i class="fas fa-map-marker-alt text-xs"></i><span class="text-xs font-semibold">GPS Validado no Condomínio</span></div></div>
+    <div class="grid grid-cols-2 gap-4 w-full">
+      <button onclick="mostrarToast('Entrada registrada!')" class="bg-green-500 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center gap-2 active:bg-green-600"><i class="fas fa-sign-in-alt text-3xl"></i><span class="font-bold">Entrada</span></button>
+      <button onclick="mostrarToast('Saída registrada!')" class="bg-red-500 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center gap-2 active:bg-red-600"><i class="fas fa-sign-out-alt text-3xl"></i><span class="font-bold">Saída</span></button>
+    </div>
+    <div class="w-full mt-8 bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><p class="font-bold text-gray-800 text-sm mb-3">Resumo do Dia</p><div class="flex justify-between items-center py-2 border-b border-gray-100"><span class="text-sm text-gray-500">Horas trabalhadas</span><span class="font-bold text-gray-800">04:32</span></div><div class="flex justify-between items-center py-2"><span class="text-sm text-gray-500">Prévia salarial (mês)</span><span class="font-bold text-green-600">R$ 2.847,50</span></div></div>
+  </div>`;
+}
+function renderOcorrencias(){
+  document.getElementById('mainContent').innerHTML=`
+  <button onclick="mostrarToast('Nova ocorrência criada!')" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg mb-6 flex items-center justify-center gap-2 active:bg-blue-700"><i class="fas fa-plus"></i> Nova Ocorrência</button>
+  <div class="space-y-3">
+    ${ocorrencias.map(o=>`<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100"><div class="flex justify-between items-start mb-2"><span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg">${o.tipo}</span><span class="text-xs text-gray-400">${o.hora}</span></div><p class="text-sm text-gray-700 mb-3">${o.texto}</p><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${o.status==='pendente'?'bg-yellow-500':'bg-green-500'}"></span><span class="text-xs font-semibold ${o.status==='pendente'?'text-yellow-600':'text-green-600'} uppercase">${o.status==='pendente'?'Pendente':'Resolvida'}</span></div></div>`).join('')}
+  </div>`;
+}
+function mostrarToast(msg){
+  const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=msg;
+  t.classList.remove('-translate-y-20'); t.classList.add('translate-y-4');
+  setTimeout(()=>{t.classList.add('-translate-y-20');t.classList.remove('translate-y-4');},2500);
+}
+</script>
+</body>
+</html>

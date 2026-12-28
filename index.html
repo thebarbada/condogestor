@@ -2,656 +2,213 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#2563eb">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CondoGestor</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-body{font-family:-apple-system,Roboto,sans-serif;background:#f8fafc;margin:0}
-.tab.active{color:#2563eb}
-.tab.active i{transform:scale(1.15)}
-.tab i{transition:transform .2s}
-input,select,textarea{font-size:16px}
-</style>
+<style>body{font-family:system-ui,sans-serif;background:#f1f5f9}input,select,textarea{font-size:16px}.tab.active{color:#2563eb}</style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="telaLogin" class="min-h-screen bg-gradient-to-b from-blue-600 to-blue-800 flex flex-col justify-center p-6">
-  <div class="text-center mb-8">
-    <div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg">
-      <i class="fas fa-building text-blue-600 text-4xl"></i>
-    </div>
-    <h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1>
-    <p class="text-blue-100">Acesso do Colaborador</p>
-  </div>
-  <div class="bg-white rounded-2xl shadow-2xl p-6 space-y-4">
-    <div>
-      <label class="text-sm font-semibold text-gray-700">Usuário</label>
-      <input id="inpUser" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1">
-    </div>
-    <div>
-      <label class="text-sm font-semibold text-gray-700">Senha</label>
-      <input id="inpSenha" type="password" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1">
-    </div>
-    <button id="btnEntrar" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg">Entrar</button>
-    <p class="text-center text-xs text-gray-400">admin/admin (gestor) • carlos/123 (func)</p>
-    <button id="btnLimpar" class="w-full text-red-500 text-sm py-2">Limpar dados do app</button>
-  </div>
+<div id="login" class="min-h-screen bg-gradient-to-b from-blue-600 to-blue-800 flex flex-col justify-center p-6">
+<div class="text-center mb-8"><div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg"><i class="fas fa-building text-blue-600 text-4xl"></i></div><h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1><p class="text-blue-100">Acesso do Colaborador</p></div>
+<div class="bg-white rounded-2xl shadow-2xl p-6 space-y-4">
+<div><label class="text-sm font-semibold text-gray-700">Usuário</label><input id="u" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
+<div><label class="text-sm font-semibold text-gray-700">Senha</label><input id="s" type="password" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
+<button id="btnE" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg">Entrar</button>
+<p class="text-center text-xs text-gray-400">admin/admin • carlos/123</p>
+<button id="btnL" class="w-full text-red-500 text-sm py-2">Limpar dados</button>
+</div></div>
+
+<div id="app" class="hidden min-h-screen flex flex-col">
+<header class="bg-white shadow-sm px-4 py-3 flex justify-between items-center border-b"><div><h1 id="tit" class="font-bold text-gray-800">Início</h1><p id="sub" class="text-xs text-gray-500"></p></div><button id="btnSair" class="w-9 h-9 bg-gray-100 rounded-full"><i class="fas fa-sign-out-alt text-gray-600"></i></button></header>
+<main id="c" class="flex-1 overflow-y-auto p-4 pb-24"></main>
+<nav id="nav" class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-2"></nav>
 </div>
 
-<!-- APP -->
-<div id="telaApp" class="hidden min-h-screen flex flex-col">
-  <header class="bg-white shadow-sm px-4 py-3 flex justify-between items-center border-b">
-    <div>
-      <h1 id="titulo" class="font-bold text-gray-800">Início</h1>
-      <p id="subtitulo" class="text-xs text-gray-500">Parque das Flores</p>
-    </div>
-    <button id="btnSair" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center">
-      <i class="fas fa-sign-out-alt text-gray-600"></i>
-    </button>
-  </header>
-  <main id="conteudo" class="flex-1 overflow-y-auto p-4 pb-24"></main>
-  <nav id="barraNav" class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-2"></nav>
-</div>
-
-<!-- TOAST -->
-<div id="toast" class="fixed top-4 left-4 right-4 bg-gray-800 text-white px-4 py-3 rounded-xl shadow-2xl transition-transform duration-300" style="transform:translateY(-150px)">
-  <span id="toastTxt"></span>
-</div>
+<div id="t" class="fixed top-4 left-4 right-4 bg-gray-800 text-white px-4 py-3 rounded-xl shadow-2xl transition-transform z-50" style="transform:translateY(-150px)"><span id="tm"></span></div>
 
 <script>
-// ====== DADOS ======
-var dados = null;
-var usuario = null;
+var D,U;
+function pad(){return{cfg:{nome:'Res. Parque das Flores',apt:40,vag:6,vis:2},func:[{id:1,nome:'Carlos Silva',cpf:'123.456.789-00',cargo:'Porteiro',sal:2450,login:'carlos',senha:'123',esc:['Dia','Noite','Folga','Dia','Noite','Folga','Folga']}],vag:[],vis:[],oco:[],com:[{id:1,tit:'Elevador em manutenção',txt:'Fora de serviço até 30/12.',resp:''}],pto:[]}}
+function gv(){D.vag=[];var n=1;for(var i=0;i<D.cfg.vag-D.cfg.vis;i++){D.vag.push({id:n++,num:String(i+1).padStart(2,'0'),st:'livre',inf:'Disponível'});}for(var j=0;j<D.cfg.vis;j++){D.vag.push({id:n++,num:'V'+(j+1),st:'livre',inf:'Visitante'});}}
+function sv(){try{localStorage.setItem('cg3',JSON.stringify(D))}catch(e){}}
+function ld(){try{var s=localStorage.getItem('cg3');D=s?JSON.parse(s):pad()}catch(e){D=pad()}if(!D.vag||!D.vag.length)gv();sv()}
+function hj(){return new Date().toLocaleDateString('pt-BR')}
+function ag(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function ds(){return new Date().getDay()}
+function toast(m){document.getElementById('tm').textContent=m;var t=document.getElementById('t');t.style.transform='translateY(16px)';setTimeout(function(){t.style.transform='translateY(-150px)'},2200)}
 
-function dadosPadrao(){
-  return {
-    config: { nome: 'Residencial Parque das Flores', apartamentos: 40, vagasTotais: 6, vagasVisita: 2 },
-    funcionarios: [
-      { id:1, matricula:'FUNC-001', nome:'Carlos Silva', cpf:'123.456.789-00', cargo:'Porteiro', salario:2450, login:'carlos', senha:'123', escala:['Dia','Noite','Folga','Dia','Noite','Folga','Folga'] },
-      { id:2, matricula:'FUNC-002', nome:'João Pereira', cpf:'987.654.321-00', cargo:'Zelador', salario:2100, login:'joao', senha:'123', escala:['Dia','Dia','Dia','Dia','Dia','Folga','Folga'] }
-    ],
-    vagas: [],
-    visitantes: [],
-    ocorrencias: [],
-    comunicados: [
-      { id:1, titulo:'Elevador em manutenção', texto:'Elevador social fora de serviço até 30/12.', resposta:'' }
-    ],
-    pontos: []
-  };
+function entrar(){
+var u=document.getElementById('u').value.trim().toLowerCase();
+var s=document.getElementById('s').value;
+if(u==='admin'&&s==='admin'){U={p:'g',n:'Administrador'};abrir();return}
+for(var i=0;i<D.func.length;i++){var f=D.func[i];if(f.login===u&&f.senha===s){U={p:'f',id:f.id,n:f.nome,cargo:f.cargo};abrir();return}}
+toast('Usuário ou senha inválidos');
 }
 
-function gerarVagas(){
-  dados.vagas = [];
-  var total = dados.config.vagasTotais;
-  var visita = dados.config.vagasVisita;
-  var n = 1;
-  for(var i=0; i<total-visita; i++){
-    dados.vagas.push({ id:n, num:String(n).padStart(2,'0'), status:'livre', info:'Disponível' });
-    n++;
-  }
-  for(var j=0; j<visita; j++){
-    dados.vagas.push({ id:n, num:'V'+(j+1), status:'livre', info:'Visitante' });
-    n++;
-  }
+function abrir(){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+document.getElementById('sub').textContent=D.cfg.nome;
+mn();ir('ini');
 }
 
-function salvar(){
-  try{ localStorage.setItem('condo21', JSON.stringify(dados)); }catch(e){}
+function mn(){
+var nav=document.getElementById('nav');
+var a=U.p==='g'?[['ini','fa-home','Início'],['eq','fa-users','Equipe'],['pt','fa-clock','Ponto'],['cf','fa-cog','Config']]:[['ini','fa-home','Início'],['vg','fa-car','Vagas'],['vi','fa-user-friends','Visit.'],['pt','fa-fingerprint','Ponto'],['oc','fa-clipboard-list','Ocorr.']];
+var h='';for(var i=0;i<a.length;i++){h+='<button data-a="'+a[i][0]+'" class="tab flex-1 flex flex-col items-center py-2 '+(i===0?'active':'text-gray-400')+'"><i class="fas '+a[i][1]+' text-xl mb-1"></i><span class="text-[10px] font-medium">'+a[i][2]+'</span></button>'}
+nav.innerHTML=h;
+var bs=nav.querySelectorAll('.tab');
+for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){for(var k=0;k<bs.length;k++){bs[k].classList.remove('active','text-blue-600');bs[k].classList.add('text-gray-400')}this.classList.add('active','text-blue-600');this.classList.remove('text-gray-400');ir(this.getAttribute('data-a'))})}
 }
 
-function carregar(){
-  try{
-    var s = localStorage.getItem('condo21');
-    dados = s ? JSON.parse(s) : dadosPadrao();
-  }catch(e){ dados = dadosPadrao(); }
-  if(!dados.vagas || dados.vagas.length===0) gerarVagas();
-  salvar();
+function ir(a){
+var ts={ini:'Início',eq:'Equipe',pt:U.p==='g'?'Ponto':'Meu Ponto',cf:'Configurações',vg:'Estacionamento',vi:'Visitantes',oc:'Ocorrências'};
+document.getElementById('tit').textContent=ts[a]||'Início';
+var c=document.getElementById('c');
+if(a==='ini')c.innerHTML=rIni();
+else if(a==='eq')c.innerHTML=rEq();
+else if(a==='pt')c.innerHTML=rPt();
+else if(a==='cf')c.innerHTML=rCf();
+else if(a==='vg')c.innerHTML=rVg();
+else if(a==='vi')c.innerHTML=rVi();
+else if(a==='oc')c.innerHTML=rOc();
 }
 
-// ====== UTILS ======
-function hoje(){ return new Date().toLocaleDateString('pt-BR'); }
-function agora(){ return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
-function diaSemana(){ return new Date().getDay(); }
-function toast(msg){
-  var t = document.getElementById('toast');
-  document.getElementById('toastTxt').textContent = msg;
-  t.style.transform = 'translateY(16px)';
-  setTimeout(function(){ t.style.transform = 'translateY(-150px)'; }, 2200);
+function rIni(){
+if(U.p==='g'){
+var lv=D.vag.filter(function(v){return v.st==='livre'}).length;
+var vi=D.vis.filter(function(v){return v.st==='dentro'}).length;
+var h='<div class="grid grid-cols-2 gap-3 mb-6">';
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+D.func.length+'</p><p class="text-xs text-gray-500">Funcionários</p></div>';
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+lv+'/'+D.vag.length+'</p><p class="text-xs text-gray-500">Vagas Livres</p></div>';
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+vi+'</p><p class="text-xs text-gray-500">Visitantes</p></div>';
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+D.oco.length+'</p><p class="text-xs text-gray-500">Ocorrências</p></div></div>';
+h+='<h3 class="font-bold text-gray-800 mb-3">Comunicados</h3><div class="bg-white rounded-2xl shadow-sm divide-y">';
+for(var i=0;i<D.com.length;i++){var c=D.com[i];h+='<div class="p-4"><p class="font-bold text-sm">'+c.tit+'</p><p class="text-xs text-gray-500 mt-1">'+c.txt+'</p>'+(c.resp?'<div class="bg-green-50 p-2 rounded-lg text-xs mt-2 text-green-800"><b>Resposta:</b> '+c.resp+'</div>':'')+'</div>'}
+return h+'</div>';
+}else{
+var f=D.func.filter(function(x){return x.id===U.id})[0];var d=ds();var e=f.esc[d];
+var dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];var eh='';
+for(var i=0;i<7;i++){var co=f.esc[i]==='Folga'?'text-green-600':(f.esc[i]==='Noite'?'text-indigo-600':'text-blue-600');var ro=f.esc[i]==='Folga'?'FOL':(f.esc[i]==='Dia'?'DIA':'NOI');var dt=i===d?'ring-2 ring-blue-500 rounded-lg':'';eh+='<div class="text-center p-1 '+dt+'"><p class="text-[10px] text-gray-400">'+dias[i]+'</p><p class="text-[10px] font-bold '+co+'">'+ro+'</p></div>'}
+var tr=e==='Folga'?'FOLGA HOJE 🎉':'Trabalho — '+(e==='Dia'?'07:00 às 19:00':'19:00 às 07:00');
+var h='<div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6"><p class="text-blue-100 text-sm">Olá, '+f.nome+'</p><p class="text-xl font-bold mt-2">'+tr+'</p></div>';
+h+='<h3 class="font-bold text-gray-800 mb-3">Minha Escala</h3><div class="grid grid-cols-7 gap-1 bg-white rounded-2xl p-3 shadow-sm mb-6">'+eh+'</div>';
+h+='<h3 class="font-bold text-gray-800 mb-3">Comunicados</h3><div class="bg-white rounded-2xl shadow-sm divide-y">';
+for(var i=0;i<D.com.length;i++){var c=D.com[i];h+='<div class="p-4"><p class="font-bold text-sm">'+c.tit+'</p><p class="text-xs text-gray-500 mt-1">'+c.txt+'</p>'+(c.resp?'<div class="bg-green-50 p-2 rounded-lg text-xs mt-2 text-green-800"><b>Resposta:</b> '+c.resp+'</div>':'')+'</div>'}
+return h+'</div>';
+}}
+
+function rEq(){
+var h='<button id="bNF" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-user-plus mr-2"></i>Cadastrar</button>';
+for(var i=0;i<D.func.length;i++){var f=D.func[i];
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start"><div><p class="font-bold text-gray-800">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+' • '+f.login+'</p></div><button data-ed="'+f.id+'" class="text-blue-600"><i class="fas fa-pen"></i></button></div><div class="flex justify-between items-center mt-3 pt-3 border-t"><span class="text-xs text-gray-500">R$ '+f.sal.toFixed(2).replace('.',',')+'</span><span class="text-xs text-gray-400">'+f.esc[ds()]+'</span></div></div>'}
+setTimeout(function(){document.getElementById('bNF').addEventListener('click',function(){fForm(null)});var bs=document.querySelectorAll('[data-ed]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){fForm(parseInt(this.getAttribute('data-ed')))})}},0);
+return h;
 }
 
-// ====== LOGIN ======
-function fazerLogin(){
-  var u = document.getElementById('inpUser').value.trim().toLowerCase();
-  var s = document.getElementById('inpSenha').value;
-  if(u==='admin' && s==='admin'){
-    usuario = { perfil:'gestor', nome:'Administrador' };
-    abrirApp();
-    return;
-  }
-  for(var i=0; i<dados.funcionarios.length; i++){
-    var f = dados.funcionarios[i];
-    if(f.login===u && f.senha===s){
-      usuario = { perfil:'func', id:f.id, nome:f.nome, cargo:f.cargo };
-      abrirApp();
-      return;
-    }
-  }
-  toast('Usuário ou senha inválidos');
+function fForm(id){
+var f=id?D.func.filter(function(x){return x.id===id})[0]:null;
+var dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];var eh='';
+for(var i=0;i<7;i++){var sl=f?f.esc[i]:'Dia';eh+='<div class="flex items-center gap-2 mb-2"><span class="w-20 text-xs font-semibold">'+dias[i]+'</span><select id="e'+i+'" class="flex-1 px-3 py-2 bg-gray-50 border rounded-lg"><option '+(sl==='Dia'?'selected':'')+'>Dia</option><option '+(sl==='Noite'?'selected':'')+'>Noite</option><option '+(sl==='Folga'?'selected':'')+'>Folga</option></select></div>'}
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">'+(f?'Editar':'Cadastrar')+'</h2><div class="space-y-3"><input id="fN" placeholder="Nome" value="'+(f?f.nome:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><div class="grid grid-cols-2 gap-3"><input id="fC" placeholder="CPF" value="'+(f?f.cpf:'')+'" class="px-4 py-3 bg-white border rounded-xl"><input id="fM" placeholder="Matrícula" value="'+(f?f.login:'FUNC-000')+'" class="px-4 py-3 bg-white border rounded-xl"></div><input id="fG" placeholder="Cargo" value="'+(f?f.cargo:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="fS" type="number" step="0.01" placeholder="Salário" value="'+(f?f.sal:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><div class="grid grid-cols-2 gap-3"><input id="fL" placeholder="Login" value="'+(f?f.login:'')+'" class="px-4 py-3 bg-white border rounded-xl"><input id="fP" placeholder="Senha" value="'+(f?f.senha:'')+'" class="px-4 py-3 bg-white border rounded-xl"></div><p class="font-bold text-sm mt-4">Escala</p>'+eh+'<button id="bSF" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold mt-4">Salvar</button><button id="bVF" class="w-full text-gray-500 py-2">Voltar</button></div>';
+setTimeout(function(){document.getElementById('bSF').addEventListener('click',function(){sFunc(id)});document.getElementById('bVF').addEventListener('click',function(){ir('eq')})},0);
 }
 
-function abrirApp(){
-  document.getElementById('telaLogin').classList.add('hidden');
-  document.getElementById('telaApp').classList.remove('hidden');
-  document.getElementById('subtitulo').textContent = dados.config.nome;
-  montarNav();
-  irPara('inicio');
+function sFunc(id){
+var n=document.getElementById('fN').value.trim(),c=document.getElementById('fC').value.trim(),m=document.getElementById('fM').value.trim(),g=document.getElementById('fG').value.trim(),s=parseFloat(document.getElementById('fS').value)||0,l=document.getElementById('fL').value.trim().toLowerCase(),p=document.getElementById('fP').value;
+if(!n||!g||!l||!p){toast('Preencha os campos');return}
+var e=[];for(var i=0;i<7;i++)e.push(document.getElementById('e'+i).value);
+if(id){var f=D.func.filter(function(x){return x.id===id})[0];f.nome=n;f.cpf=c;f.login=m;f.cargo=g;f.sal=s;f.login=l;f.senha=p;f.esc=e}else{var ni=1;for(var k=0;k<D.func.length;k++)if(D.func[k].id>=ni)ni=D.func[k].id+1;D.func.push({id:ni,nome:n,cpf:c,login:m,cargo:g,sal:s,login:l,senha:p,esc:e})}
+sv();toast('Salvo!');ir('eq');
 }
 
-function sair(){
-  usuario = null;
-  document.getElementById('telaApp').classList.add('hidden');
-  document.getElementById('telaLogin').classList.remove('hidden');
-  document.getElementById('inpUser').value = '';
-  document.getElementById('inpSenha').value = '';
+var sv2=true;
+function rPt(){
+if(U.p==='g'){
+var h='<p class="text-sm text-gray-500 mb-4">Registros de hoje — '+hj()+'</p>';
+for(var i=0;i<D.func.length;i++){var f=D.func[i];var p=D.pto.filter(function(x){return x.fid===f.id&&x.d===hj()})[0];
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start"><div><p class="font-bold text-sm">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+'</p></div>'+(p?'<button data-cp="'+f.id+'" class="text-xs bg-yellow-50 text-yellow-700 px-3 py-1 rounded-lg"><i class="fas fa-pen mr-1"></i>Corrigir</button>':'<span class="text-xs text-gray-400">Sem registro</span>')+'</div>';
+if(p){h+='<div class="grid grid-cols-4 gap-2 mt-3 text-center"><div><p class="text-[10px] text-gray-400">Entrada</p><p class="text-sm font-bold">'+(p.en||'-')+'</p></div><div><p class="text-[10px] text-gray-400">Alm.S</p><p class="text-sm font-bold">'+(p.as||'-')+'</p></div><div><p class="text-[10px] text-gray-400">Alm.V</p><p class="text-sm font-bold">'+(p.av||'-')+'</p></div><div><p class="text-[10px] text-gray-400">Saída</p><p class="text-sm font-bold">'+(p.sa||'-')+'</p></div></div>'}
+h+='</div>'}
+setTimeout(function(){var bs=document.querySelectorAll('[data-cp]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){cPt(parseInt(this.getAttribute('data-cp')))})}},0);
+return h;
+}else{
+var f=D.func.filter(function(x){return x.id===U.id})[0];var p=D.pto.filter(function(x){return x.fid===f.id&&x.d===hj()})[0]||{};
+var sc=sv2?'':'filter:blur(6px);user-select:none';
+return '<div class="bg-white p-6 rounded-3xl shadow-sm text-center mb-6"><p class="text-sm text-gray-500">Horário Atual</p><p class="text-5xl font-bold mt-1">'+ag()+'</p><div class="inline-flex items-center gap-2 mt-4 text-green-600 bg-green-50 py-2 px-4 rounded-full"><i class="fas fa-map-marker-alt text-xs"></i><span class="text-xs font-semibold">GPS Validado</span></div></div><div class="grid grid-cols-2 gap-3 mb-4"><button data-bt="en" class="bg-green-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-sign-in-alt mr-2"></i>Entrada</button><button data-bt="as" class="bg-yellow-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-utensils mr-2"></i>Almoço</button><button data-bt="av" class="bg-orange-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-utensils mr-2"></i>Volta</button><button data-bt="sa" class="bg-red-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-sign-out-alt mr-2"></i>Saída</button></div><div class="bg-white p-4 rounded-2xl shadow-sm flex justify-between items-center"><p class="font-bold text-sm">Salário: <span id="ts" class="text-green-600" style="'+sc+'">R$ '+f.sal.toFixed(2).replace('.',',')+'</span></p><button id="bO" class="text-gray-400 px-2"><i class="fas '+(sv2?'fa-eye':'fa-eye-slash')+'"></i></button></div><div class="bg-white p-4 rounded-2xl shadow-sm mt-3"><p class="font-bold text-sm mb-2">Hoje</p><div class="grid grid-cols-4 gap-2 text-center"><div><p class="text-[10px] text-gray-400">Entrada</p><p class="text-sm font-bold">'+(p.en||'-')+'</p></div><div><p class="text-[10px] text-gray-400">Alm.S</p><p class="text-sm font-bold">'+(p.as||'-')+'</p></div><div><p class="text-[10px] text-gray-400">Alm.V</p><p class="text-sm font-bold">'+(p.av||'-')+'</p></div><div><p class="text-[10px] text-gray-400">Saída</p><p class="text-sm font-bold">'+(p.sa||'-')+'</p></div></div></div>';
+}}
+
+function btPt(t){var p=D.pto.filter(function(x){return x.fid===U.id&&x.d===hj()})[0];if(!p){p={fid:U.id,d:hj()};D.pto.push(p)}p[t]=ag();sv();toast('Registrado às '+p[t]);ir('pt')}
+
+function cPt(id){
+var p=D.pto.filter(function(x){return x.fid===id&&x.d===hj()})[0]||{};
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Corrigir Ponto</h2><div class="space-y-3"><input id="cE" placeholder="Entrada" value="'+(p.en||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="cA" placeholder="Saída Almoço" value="'+(p.as||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="cV" placeholder="Volta Almoço" value="'+(p.av||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="cS" placeholder="Saída" value="'+(p.sa||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><button id="bSC" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar</button><button id="bVC" class="w-full text-gray-500 py-2">Voltar</button></div>';
+setTimeout(function(){document.getElementById('bSC').addEventListener('click',function(){p.en=document.getElementById('cE').value;p.as=document.getElementById('cA').value;p.av=document.getElementById('cAV').value;p.sa=document.getElementById('cS').value;if(!D.pto.filter(function(x){return x.fid===id&&x.d===hj()}).length)D.pto.push(p);sv();toast('Corrigido!');ir('pt')});document.getElementById('bVC').addEventListener('click',function(){ir('pt')})},0);
 }
 
-// ====== NAVEGAÇÃO ======
-function montarNav(){
-  var nav = document.getElementById('barraNav');
-  var abas;
-  if(usuario.perfil==='gestor'){
-    abas = [['inicio','fa-home','Início'],['func','fa-users','Equipe'],['ponto','fa-clock','Ponto'],['config','fa-cog','Config']];
-  } else {
-    abas = [['inicio','fa-home','Início'],['vagas','fa-car','Vagas'],['vis','fa-user-friends','Visit.'],['ponto','fa-fingerprint','Ponto'],['ocor','fa-clipboard-list','Ocorr.']];
-  }
-  var html = '';
-  for(var i=0; i<abas.length; i++){
-    var a = abas[i];
-    html += '<button data-aba="'+a[0]+'" class="tab flex-1 flex flex-col items-center py-2 '+(i===0?'active':'text-gray-400')+'">';
-    html += '<i class="fas '+a[1]+' text-xl mb-1"></i>';
-    html += '<span class="text-[10px] font-medium">'+a[2]+'</span></button>';
-  }
-  nav.innerHTML = html;
-  var btns = nav.querySelectorAll('.tab');
-  for(var j=0; j<btns.length; j++){
-    btns[j].addEventListener('click', function(){
-      for(var k=0; k<btns.length; k++){ btns[k].classList.remove('active','text-blue-600'); btns[k].classList.add('text-gray-400'); }
-      this.classList.add('active','text-blue-600'); this.classList.remove('text-gray-400');
-      irPara(this.getAttribute('data-aba'));
-    });
-  }
+function rCf(){
+var c=D.cfg;
+return '<div class="bg-white p-5 rounded-2xl shadow-sm mb-4"><p class="font-bold text-gray-800 mb-3 text-sm">Identidade</p><input id="cN" value="'+c.nome+'" placeholder="Nome" class="w-full px-4 py-3 bg-gray-50 border rounded-xl"></div><div class="bg-white p-5 rounded-2xl shadow-sm mb-4"><p class="font-bold text-gray-800 mb-3 text-sm">Estrutura</p><label class="text-xs text-gray-500">Apartamentos</label><input id="cA" type="number" value="'+c.apt+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><label class="text-xs text-gray-500">Total de Vagas</label><input id="cV" type="number" value="'+c.vag+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><label class="text-xs text-gray-500">Vagas de Visita</label><input id="cVi" type="number" value="'+c.vis+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl"></div><button id="bSCf" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold">Salvar</button>';
 }
 
-function irPara(aba){
-  var titulos = { inicio:'Início', func:'Equipe', ponto: usuario.perfil==='gestor'?'Ponto':'Meu Ponto', config:'Configurações', vagas:'Estacionamento', vis:'Visitantes', ocor:'Ocorrências' };
-  document.getElementById('titulo').textContent = titulos[aba] || 'Início';
-  var c = document.getElementById('conteudo');
-  if(aba==='inicio') c.innerHTML = telaInicio();
-  else if(aba==='func') c.innerHTML = telaFunc();
-  else if(aba==='ponto') c.innerHTML = telaPonto();
-  else if(aba==='config') c.innerHTML = telaConfig();
-  else if(aba==='vagas') c.innerHTML = telaVagas();
-  else if(aba==='vis') c.innerHTML = telaVisitantes();
-  else if(aba==='ocor') c.innerHTML = telaOcorrencias();
+function sCf(){
+D.cfg.nome=document.getElementById('cN').value;D.cfg.apt=parseInt(document.getElementById('cA').value)||0;D.cfg.vag=parseInt(document.getElementById('cV').value)||0;D.cfg.vis=parseInt(document.getElementById('cVi').value)||0;gv();sv();document.getElementById('sub').textContent=D.cfg.nome;toast('Salvo!');ir('ini');
 }
 
-// ====== TELA INÍCIO ======
-function telaInicio(){
-  if(usuario.perfil==='gestor'){
-    var livres = dados.vagas.filter(function(v){return v.status==='livre'}).length;
-    var vis = dados.visitantes.filter(function(v){return v.status==='dentro'}).length;
-    return ''
-      + '<div class="grid grid-cols-2 gap-3 mb-6">'
-      +   '<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+dados.funcionarios.length+'</p><p class="text-xs text-gray-500">Funcionários</p></div>'
-      +   '<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+livres+'/'+dados.vagas.length+'</p><p class="text-xs text-gray-500">Vagas Livres</p></div>'
-      +   '<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+vis+'</p><p class="text-xs text-gray-500">Visitantes</p></div>'
-      +   '<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+dados.ocorrencias.length+'</p><p class="text-xs text-gray-500">Ocorrências</p></div>'
-      + '</div>'
-      + '<h3 class="font-bold text-gray-800 mb-3">Comunicados</h3>'
-      + '<div class="bg-white rounded-2xl shadow-sm divide-y">'
-      + (dados.comunicados.map(function(c){
-          return '<div class="p-4"><p class="font-bold text-sm">'+c.titulo+'</p><p class="text-xs text-gray-500 mt-1">'+c.texto+'</p>'
-            + (c.resposta ? '<div class="bg-green-50 p-2 rounded-lg text-xs mt-2 text-green-800"><b>Resposta:</b> '+c.resposta+'</div>' : '')
-            + '</div>';
-        }).join('') || '<p class="p-4 text-sm text-gray-400">Nenhum comunicado.</p>')
-      + '</div>';
-  } else {
-    var f = dados.funcionarios.filter(function(x){return x.id===usuario.id})[0];
-    var ds = diaSemana();
-    var esc = f.escala[ds];
-    var dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-    var escalaHtml = '';
-    for(var i=0; i<7; i++){
-      var cor = f.escala[i]==='Folga' ? 'text-green-600' : (f.escala[i]==='Noite' ? 'text-indigo-600' : 'text-blue-600');
-      var rotulo = f.escala[i]==='Folga' ? 'FOL' : (f.escala[i]==='Dia' ? 'DIA' : 'NOI');
-      var destaque = i===ds ? 'ring-2 ring-blue-500 rounded-lg' : '';
-      escalaHtml += '<div class="text-center p-1 '+destaque+'"><p class="text-[10px] text-gray-400">'+dias[i]+'</p><p class="text-[10px] font-bold '+cor+'">'+rotulo+'</p></div>';
-    }
-    var trabalho = esc==='Folga' ? 'FOLGA HOJE 🎉' : 'Trabalho — '+(esc==='Dia'?'07:00 às 19:00':'19:00 às 07:00');
-    return ''
-      + '<div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6">'
-      +   '<p class="text-blue-100 text-sm">Olá, '+f.nome+'</p>'
-      +   '<p class="text-xl font-bold mt-2">'+trabalho+'</p>'
-      + '</div>'
-      + '<h3 class="font-bold text-gray-800 mb-3">Minha Escala</h3>'
-      + '<div class="grid grid-cols-7 gap-1 bg-white rounded-2xl p-3 shadow-sm mb-6">'+escalaHtml+'</div>'
-      + '<h3 class="font-bold text-gray-800 mb-3">Comunicados</h3>'
-      + '<div class="bg-white rounded-2xl shadow-sm divide-y">'
-      + (dados.comunicados.map(function(c){
-          return '<div class="p-4"><p class="font-bold text-sm">'+c.titulo+'</p><p class="text-xs text-gray-500 mt-1">'+c.texto+'</p>'
-            + (c.resposta ? '<div class="bg-green-50 p-2 rounded-lg text-xs mt-2 text-green-800"><b>Resposta:</b> '+c.resposta+'</div>' : '')
-            + '</div>';
-        }).join('') || '<p class="p-4 text-sm text-gray-400">Nenhum comunicado.</p>')
-      + '</div>';
-  }
+function rVg(){
+var h='<div class="flex gap-2 mb-4 overflow-x-auto pb-2"><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span></div><div class="grid grid-cols-3 gap-3">';
+for(var i=0;i<D.vag.length;i++){var v=D.vag[i];var co=v.st==='livre'?'bg-green-500':(v.st==='morador'?'bg-blue-500':'bg-yellow-500');h+='<button data-vg="'+v.id+'" class="bg-white p-4 rounded-2xl shadow-sm text-center relative overflow-hidden"><div class="absolute top-0 left-0 right-0 h-1 '+co+'"></div><p class="text-2xl font-bold mt-1">'+v.num+'</p><p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold">'+v.st+'</p></button>'}
+h+='</div>';
+setTimeout(function(){var bs=document.querySelectorAll('[data-vg]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){dVg(parseInt(this.getAttribute('data-vg')))})}},0);
+return h;
 }
 
-// ====== GESTOR: EQUIPE ======
-function telaFunc(){
-  var html = '<button id="btnNovoFunc" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-user-plus mr-2"></i>Cadastrar Funcionário</button>';
-  for(var i=0; i<dados.funcionarios.length; i++){
-    var f = dados.funcionarios[i];
-    html += '<div class="bg-white p-4 rounded-2xl shadow-sm mb-3">'
-      + '<div class="flex justify-between items-start">'
-      +   '<div><p class="font-bold text-gray-800">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+' • '+f.matricula+'</p></div>'
-      +   '<button data-editar="'+f.id+'" class="text-blue-600"><i class="fas fa-pen"></i></button>'
-      + '</div>'
-      + '<div class="flex justify-between items-center mt-3 pt-3 border-t">'
-      +   '<span class="text-xs text-gray-500">Login: '+f.login+'</span>'
-      +   '<span class="text-sm font-bold text-green-600">R$ '+f.salario.toFixed(2).replace('.',',')+'</span>'
-      + '</div></div>';
-  }
-  setTimeout(function(){
-    var b = document.getElementById('btnNovoFunc');
-    if(b) b.addEventListener('click', function(){ abrirFormFunc(null); });
-    var eds = document.querySelectorAll('[data-editar]');
-    for(var k=0; k<eds.length; k++){
-      eds[k].addEventListener('click', function(){ abrirFormFunc(parseInt(this.getAttribute('data-editar'))); });
-    }
-  }, 0);
-  return html;
+function dVg(id){
+var v=D.vag.filter(function(x){return x.id===id})[0];
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-2">Vaga '+v.num+'</h2><p class="text-sm text-gray-500 mb-4">'+v.inf+'</p><div class="space-y-2"><button data-st="livre" class="w-full py-3 rounded-xl bg-green-500 text-white font-bold">LIVRE</button><button data-st="morador" class="w-full py-3 rounded-xl bg-blue-500 text-white font-bold">MORADOR</button><button data-st="visitante" class="w-full py-3 rounded-xl bg-yellow-500 text-white font-bold">VISITANTE</button></div><input id="vI" placeholder="Ex: Apto 203 / até 18h" class="w-full px-4 py-3 bg-white border rounded-xl mt-3"><button id="bSV" class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold mt-2">Salvar</button><button id="bVV" class="w-full text-gray-500 py-2">Voltar</button>';
+setTimeout(function(){var bs=document.querySelectorAll('[data-st]');for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){v.st=this.getAttribute('data-st');if(v.st==='livre')v.inf='Disponível';sv();toast('Vaga '+v.num+' → '+v.st);ir('vg')})}document.getElementById('bSV').addEventListener('click',function(){var t=document.getElementById('vI').value;if(t)v.inf=t;sv();toast('Atualizada!');ir('vg')});document.getElementById('bVV').addEventListener('click',function(){ir('vg')})},0);
 }
 
-function abrirFormFunc(id){
-  var f = id ? dados.funcionarios.filter(function(x){return x.id===id})[0] : null;
-  var dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-  var escalaHtml = '';
-  for(var i=0; i<7; i++){
-    var sel = f ? f.escala[i] : 'Dia';
-    escalaHtml += '<div class="flex items-center gap-2 mb-2"><span class="w-20 text-xs font-semibold">'+dias[i]+'</span>'
-      + '<select id="esc'+i+'" class="flex-1 px-3 py-2 bg-gray-50 border rounded-lg">'
-      + '<option '+(sel==='Dia'?'selected':'')+'>Dia</option>'
-      + '<option '+(sel==='Noite'?'selected':'')+'>Noite</option>'
-      + '<option '+(sel==='Folga'?'selected':'')+'>Folga</option></select></div>';
-  }
-  document.getElementById('conteudo').innerHTML = ''
-    + '<h2 class="font-bold text-lg mb-4">'+(f?'Editar':'Cadastrar')+' Funcionário</h2>'
-    + '<div class="space-y-3">'
-    + '<input id="fNome" placeholder="Nome completo" value="'+(f?f.nome:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<div class="grid grid-cols-2 gap-3">'
-    +   '<input id="fCpf" placeholder="CPF" value="'+(f?f.cpf:'')+'" class="px-4 py-3 bg-white border rounded-xl">'
-    +   '<input id="fMat" placeholder="Matrícula" value="'+(f?f.matricula:'FUNC-000')+'" class="px-4 py-3 bg-white border rounded-xl">'
-    + '</div>'
-    + '<input id="fCargo" placeholder="Cargo" value="'+(f?f.cargo:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<input id="fSal" type="number" step="0.01" placeholder="Salário (R$)" value="'+(f?f.salario:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<div class="grid grid-cols-2 gap-3">'
-    +   '<input id="fLogin" placeholder="Login" value="'+(f?f.login:'')+'" class="px-4 py-3 bg-white border rounded-xl">'
-    +   '<input id="fSenha" placeholder="Senha" value="'+(f?f.senha:'')+'" class="px-4 py-3 bg-white border rounded-xl">'
-    + '</div>'
-    + '<p class="font-bold text-sm mt-4">Escala Semanal</p>'
-    + escalaHtml
-    + '<button id="btnSalvarFunc" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold mt-4">Salvar</button>'
-    + '<button id="btnVoltarFunc" class="w-full text-gray-500 py-2">Cancelar</button>'
-    + '</div>';
-  document.getElementById('titulo').textContent = f?'Editar Funcionário':'Cadastrar';
-  setTimeout(function(){
-    document.getElementById('btnSalvarFunc').addEventListener('click', function(){ salvarFunc(id); });
-    document.getElementById('btnVoltarFunc').addEventListener('click', function(){ irPara('func'); });
-  }, 0);
+function rVi(){
+var de=D.vis.filter(function(v){return v.st==='dentro'});
+var h='<button id="bNV" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-plus mr-2"></i>Registrar Visita</button><h3 class="font-bold text-gray-800 mb-3">No local ('+de.length+')</h3>';
+if(!de.length)h+='<p class="text-sm text-gray-400">Nenhum visitante.</p>';
+for(var i=0;i<de.length;i++){var v=de[i];h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3 flex justify-between items-center"><div><p class="font-bold text-sm">'+v.nome+'</p><p class="text-xs text-gray-500">Apto '+v.apto+' • '+v.en+'</p></div><button data-sv="'+v.id+'" class="text-xs bg-red-50 text-red-600 px-3 py-2 rounded-lg font-semibold">Liberar</button></div>'}
+setTimeout(function(){document.getElementById('bNV').addEventListener('click',fVi);var bs=document.querySelectorAll('[data-sv]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){var id=parseInt(this.getAttribute('data-sv'));var v=D.vis.filter(function(x){return x.id===id})[0];v.st='saiu';v.sa=ag();sv();toast('Liberado!');ir('vi')})}},0);
+return h;
 }
 
-function salvarFunc(id){
-  var nome = document.getElementById('fNome').value.trim();
-  var cpf = document.getElementById('fCpf').value.trim();
-  var mat = document.getElementById('fMat').value.trim();
-  var cargo = document.getElementById('fCargo').value.trim();
-  var sal = parseFloat(document.getElementById('fSal').value) || 0;
-  var login = document.getElementById('fLogin').value.trim().toLowerCase();
-  var senha = document.getElementById('fSenha').value;
-  if(!nome || !cpf || !cargo || !login || !senha){ toast('Preencha todos os campos'); return; }
-  var esc = [];
-  for(var i=0; i<7; i++) esc.push(document.getElementById('esc'+i).value);
-  if(id){
-    var f = dados.funcionarios.filter(function(x){return x.id===id})[0];
-    f.nome=nome; f.cpf=cpf; f.matricula=mat; f.cargo=cargo; f.salario=sal; f.login=login; f.senha=senha; f.escala=esc;
-  } else {
-    var novoId = 1;
-    for(var k=0; k<dados.funcionarios.length; k++) if(dados.funcionarios[k].id>=novoId) novoId = dados.funcionarios[k].id+1;
-    dados.funcionarios.push({ id:novoId, nome:nome, cpf:cpf, matricula:mat, cargo:cargo, salario:sal, login:login, senha:senha, escala:esc });
-  }
-  salvar();
-  toast('Funcionário salvo!');
-  irPara('func');
+function fVi(){
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Registrar Visita</h2><div class="space-y-3"><input id="vN" placeholder="Nome" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="vA" placeholder="Apartamento" class="w-full px-4 py-3 bg-white border rounded-xl"><button id="bSVi" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Registrar</button><button id="bVVi" class="w-full text-gray-500 py-2">Voltar</button></div>';
+setTimeout(function(){document.getElementById('bSVi').addEventListener('click',function(){var n=document.getElementById('vN').value.trim(),a=document.getElementById('vA').value.trim();if(!n||!a){toast('Preencha tudo');return}D.vis.push({id:Date.now(),nome:n,apto:a,en:ag(),st:'dentro'});sv();toast('Registrado!');ir('vi')});document.getElementById('bVVi').addEventListener('click',function(){ir('vi')})},0);
 }
 
-// ====== PONTO ======
-var salarioVisivel = true;
-function telaPonto(){
-  if(usuario.perfil==='gestor'){
-    var html = '<p class="text-sm text-gray-500 mb-4">Registros de hoje — '+hoje()+'</p>';
-    for(var i=0; i<dados.funcionarios.length; i++){
-      var f = dados.funcionarios[i];
-      var p = dados.pontos.filter(function(x){return x.funcId===f.id && x.data===hoje()})[0];
-      html += '<div class="bg-white p-4 rounded-2xl shadow-sm mb-3">'
-        + '<div class="flex justify-between items-start">'
-        +   '<div><p class="font-bold text-sm">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+'</p></div>'
-        +   (p ? '<button data-corrigir="'+f.id+'" class="text-xs bg-yellow-50 text-yellow-700 px-3 py-1 rounded-lg font-semibold"><i class="fas fa-pen mr-1"></i>Corrigir</button>' : '<span class="text-xs text-gray-400">Sem registro</span>')
-        + '</div>';
-      if(p){
-        html += '<div class="grid grid-cols-4 gap-2 mt-3 text-center">'
-          + '<div><p class="text-[10px] text-gray-400">Entrada</p><p class="text-sm font-bold">'+(p.entrada||'-')+'</p></div>'
-          + '<div><p class="text-[10px] text-gray-400">Alm.S</p><p class="text-sm font-bold">'+(p.almocoS||'-')+'</p></div>'
-          + '<div><p class="text-[10px] text-gray-400">Alm.V</p><p class="text-sm font-bold">'+(p.almocoV||'-')+'</p></div>'
-          + '<div><p class="text-[10px] text-gray-400">Saída</p><p class="text-sm font-bold">'+(p.saida||'-')+'</p></div>'
-          + '</div>';
-      }
-      html += '</div>';
-    }
-    setTimeout(function(){
-      var btns = document.querySelectorAll('[data-corrigir]');
-      for(var j=0; j<btns.length; j++){
-        btns[j].addEventListener('click', function(){ abrirCorrecao(parseInt(this.getAttribute('data-corrigir'))); });
-      }
-    }, 0);
-    return html;
-  } else {
-    var f = dados.funcionarios.filter(function(x){return x.id===usuario.id})[0];
-    var p = dados.pontos.filter(function(x){return x.funcId===f.id && x.data===hoje()})[0] || {};
-    var salClass = salarioVisivel ? '' : 'filter:blur(6px);user-select:none';
-    return ''
-      + '<div class="bg-white p-6 rounded-3xl shadow-sm text-center mb-6">'
-      +   '<p class="text-sm text-gray-500">Horário Atual</p>'
-      +   '<p class="text-5xl font-bold mt-1">'+agora()+'</p>'
-      +   '<div class="inline-flex items-center gap-2 mt-4 text-green-600 bg-green-50 py-2 px-4 rounded-full"><i class="fas fa-map-marker-alt text-xs"></i><span class="text-xs font-semibold">GPS Validado</span></div>'
-      + '</div>'
-      + '<div class="grid grid-cols-2 gap-3 mb-4">'
-      +   '<button data-bater="entrada" class="bg-green-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-sign-in-alt mr-2"></i>Entrada</button>'
-      +   '<button data-bater="almocoS" class="bg-yellow-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-utensils mr-2"></i>Almoço</button>'
-      +   '<button data-bater="almocoV" class="bg-orange-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-utensils mr-2"></i>Volta</button>'
-      +   '<button data-bater="saida" class="bg-red-500 text-white p-4 rounded-2xl font-bold"><i class="fas fa-sign-out-alt mr-2"></i>Saída</button>'
-      + '</div>'
-      + '<div class="bg-white p-4 rounded-2xl shadow-sm flex justify-between items-center">'
-      +   '<p class="font-bold text-sm">Salário: <span id="txtSal" class="text-green-600" style="'+salClass+'">R$ '+f.salario.toFixed(2).replace('.',',')+'</span></p>'
-      +   '<button id="btnOlho" class="text-gray-400 px-2"><i class="fas '+(salarioVisivel?'fa-eye':'fa-eye-slash')+'"></i></button>'
-      + '</div>'
-      + '<div class="bg-white p-4 rounded-2xl shadow-sm mt-3">'
-      +   '<p class="font-bold text-sm mb-2">Hoje</p>'
-      +   '<div class="grid grid-cols-4 gap-2 text-center">'
-      +     '<div><p class="text-[10px] text-gray-400">Entrada</p><p class="text-sm font-bold">'+(p.entrada||'-')+'</p></div>'
-      +     '<div><p class="text-[10px] text-gray-400">Alm.S</p><p class="text-sm font-bold">'+(p.almocoS||'-')+'</p></div>'
-      +     '<div><p class="text-[10px] text-gray-400">Alm.V</p><p class="text-sm font-bold">'+(p.almocoV||'-')+'</p></div>'
-      +     '<div><p class="text-[10px] text-gray-400">Saída</p><p class="text-sm font-bold">'+(p.saida||'-')+'</p></div>'
-      +   '</div>'
-      + '</div>';
-  }
+function rOc(){
+var h='<button id="bNO" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-plus mr-2"></i>Nova Ocorrência</button>';
+if(!D.oco.length)h+='<p class="text-sm text-gray-400">Nenhuma ocorrência.</p>';
+for(var i=D.oco.length-1;i>=0;i--){var o=D.oco[i];h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start mb-2"><span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg">'+o.tipo+'</span><span class="text-xs text-gray-400">'+o.hora+'</span></div><p class="text-sm text-gray-700 mb-2">'+o.txt+'</p><p class="text-[10px] text-gray-400 mb-2">'+o.aut+'</p>'+(o.resp?'<div class="bg-green-50 p-3 rounded-xl text-xs text-green-800"><b>Resposta:</b> '+o.resp+'</div>':'')+(o.st==='pendente'?'<button data-ro="'+o.id+'" class="text-xs text-blue-600 font-semibold mt-2"><i class="fas fa-reply mr-1"></i>Responder</button>':'')+'</div>'}
+setTimeout(function(){document.getElementById('bNO').addEventListener('click',fOc);var bs=document.querySelectorAll('[data-ro]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){rOc2(parseInt(this.getAttribute('data-ro')))})}},0);
+return h;
 }
 
-function baterPonto(tipo){
-  var p = dados.pontos.filter(function(x){return x.funcId===usuario.id && x.data===hoje()})[0];
-  if(!p){ p = { funcId:usuario.id, data:hoje() }; dados.pontos.push(p); }
-  p[tipo] = agora();
-  salvar();
-  toast('Registrado às '+p[tipo]);
-  irPara('ponto');
+function fOc(){
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Nova Ocorrência</h2><div class="space-y-3"><select id="oT" class="w-full px-4 py-3 bg-white border rounded-xl"><option>Ocorrência</option><option>Manutenção</option><option>Passagem</option><option>Segurança</option></select><textarea id="oX" rows="3" placeholder="Descreva..." class="w-full px-4 py-3 bg-white border rounded-xl"></textarea><button id="bSO" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar</button><button id="bVO" class="w-full text-gray-500 py-2">Voltar</button></div>';
+setTimeout(function(){document.getElementById('bSO').addEventListener('click',function(){var t=document.getElementById('oT').value,x=document.getElementById('oX').value.trim();if(!x){toast('Descreva');return}D.oco.push({id:Date.now(),tipo:t,txt:x,hora:ag(),aut:U.n,st:'pendente',resp:''});sv();toast('Salva!');ir('oc')});document.getElementById('bVO').addEventListener('click',function(){ir('oc')})},0);
 }
 
-function abrirCorrecao(id){
-  var p = dados.pontos.filter(function(x){return x.funcId===id && x.data===hoje()})[0] || {};
-  document.getElementById('conteudo').innerHTML = ''
-    + '<h2 class="font-bold text-lg mb-4">Corrigir Ponto</h2>'
-    + '<div class="space-y-3">'
-    + '<input id="cEnt" placeholder="Entrada (07:00)" value="'+(p.entrada||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<input id="cAS" placeholder="Saída Almoço" value="'+(p.almocoS||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<input id="cAV" placeholder="Volta Almoço" value="'+(p.almocoV||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<input id="cSai" placeholder="Saída (19:00)" value="'+(p.saida||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<button id="btnSalvarCorr" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar Correção</button>'
-    + '<button id="btnVoltarCorr" class="w-full text-gray-500 py-2">Voltar</button>'
-    + '</div>';
-  setTimeout(function(){
-    document.getElementById('btnSalvarCorr').addEventListener('click', function(){
-      p.entrada = document.getElementById('cEnt').value;
-      p.almocoS = document.getElementById('cAS').value;
-      p.almocoV = document.getElementById('cAV').value;
-      p.saida = document.getElementById('cSai').value;
-      if(!dados.pontos.filter(function(x){return x.funcId===id && x.data===hoje()}).length) dados.pontos.push(p);
-      salvar(); toast('Ponto corrigido!'); irPara('ponto');
-    });
-    document.getElementById('btnVoltarCorr').addEventListener('click', function(){ irPara('ponto'); });
-  }, 0);
+function rOc2(id){
+var o=D.oco.filter(function(x){return x.id===id})[0];
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Responder</h2><div class="space-y-3"><textarea id="oR" rows="3" class="w-full px-4 py-3 bg-white border rounded-xl">'+(o.resp||'')+'</textarea><button id="bSR" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">Enviar</button><button id="bVR" class="w-full text-gray-500 py-2">Voltar</button></div>';
+setTimeout(function(){document.getElementById('bSR').addEventListener('click',function(){o.resp=document.getElementById('oR').value;o.st='resolvida';sv();toast('Enviada!');ir('oc')});document.getElementById('bVR').addEventListener('click',function(){ir('oc')})},0);
 }
 
-// ====== CONFIG ======
-function telaConfig(){
-  var c = dados.config;
-  return ''
-    + '<div class="bg-white p-5 rounded-2xl shadow-sm mb-4">'
-    +   '<p class="font-bold text-gray-800 mb-3 text-sm">Identidade</p>'
-    +   '<input id="cfgNome" value="'+c.nome+'" placeholder="Nome do Condomínio" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">'
-    + '</div>'
-    + '<div class="bg-white p-5 rounded-2xl shadow-sm mb-4">'
-    +   '<p class="font-bold text-gray-800 mb-3 text-sm">Estrutura</p>'
-    +   '<label class="text-xs text-gray-500">Apartamentos</label>'
-    +   '<input id="cfgApt" type="number" value="'+c.apartamentos+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3">'
-    +   '<label class="text-xs text-gray-500">Total de Vagas</label>'
-    +   '<input id="cfgVag" type="number" value="'+c.vagasTotais+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3">'
-    +   '<label class="text-xs text-gray-500">Vagas de Visita</label>'
-    +   '<input id="cfgVvis" type="number" value="'+c.vagasVisita+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl">'
-    + '</div>'
-    + '<button id="btnSalvarCfg" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold">Salvar Configurações</button>';
-}
-
-function salvarConfig(){
-  dados.config.nome = document.getElementById('cfgNome').value;
-  dados.config.apartamentos = parseInt(document.getElementById('cfgApt').value) || 0;
-  dados.config.vagasTotais = parseInt(document.getElementById('cfgVag').value) || 0;
-  dados.config.vagasVisita = parseInt(document.getElementById('cfgVvis').value) || 0;
-  gerarVagas();
-  salvar();
-  document.getElementById('subtitulo').textContent = dados.config.nome;
-  toast('Configurações salvas!');
-  irPara('inicio');
-}
-
-// ====== VAGAS ======
-function telaVagas(){
-  var html = '<div class="flex gap-2 mb-4 overflow-x-auto pb-2">'
-    + '<span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span>'
-    + '<span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span>'
-    + '<span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span>'
-    + '</div><div class="grid grid-cols-3 gap-3">';
-  for(var i=0; i<dados.vagas.length; i++){
-    var v = dados.vagas[i];
-    var cor = v.status==='livre' ? 'bg-green-500' : (v.status==='morador' ? 'bg-blue-500' : 'bg-yellow-500');
-    html += '<button data-vaga="'+v.id+'" class="bg-white p-4 rounded-2xl shadow-sm text-center relative overflow-hidden">'
-      + '<div class="absolute top-0 left-0 right-0 h-1 '+cor+'"></div>'
-      + '<p class="text-2xl font-bold mt-1">'+v.num+'</p>'
-      + '<p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold">'+v.status+'</p>'
-      + '</button>';
-  }
-  html += '</div>';
-  setTimeout(function(){
-    var btns = document.querySelectorAll('[data-vaga]');
-    for(var j=0; j<btns.length; j++){
-      btns[j].addEventListener('click', function(){ abrirDetalheVaga(parseInt(this.getAttribute('data-vaga'))); });
-    }
-  }, 0);
-  return html;
-}
-
-function abrirDetalheVaga(id){
-  var v = dados.vagas.filter(function(x){return x.id===id})[0];
-  document.getElementById('conteudo').innerHTML = ''
-    + '<h2 class="font-bold text-lg mb-2">Vaga '+v.num+'</h2>'
-    + '<p class="text-sm text-gray-500 mb-4">'+v.info+'</p>'
-    + '<div class="space-y-2">'
-    + '<button data-st="livre" class="w-full py-3 rounded-xl bg-green-500 text-white font-bold">LIVRE</button>'
-    + '<button data-st="morador" class="w-full py-3 rounded-xl bg-blue-500 text-white font-bold">MORADOR</button>'
-    + '<button data-st="visitante" class="w-full py-3 rounded-xl bg-yellow-500 text-white font-bold">VISITANTE</button>'
-    + '</div>'
-    + '<input id="vInfo" placeholder="Ex: Apto 203 / até 18h" class="w-full px-4 py-3 bg-white border rounded-xl mt-3">'
-    + '<button id="btnSalvarVaga" class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold mt-2">Salvar Detalhe</button>'
-    + '<button id="btnVoltarVaga" class="w-full text-gray-500 py-2">Voltar</button>';
-  setTimeout(function(){
-    var btns = document.querySelectorAll('[data-st]');
-    for(var i=0; i<btns.length; i++){
-      btns[i].addEventListener('click', function(){
-        v.status = this.getAttribute('data-st');
-        if(v.status==='livre') v.info = 'Disponível';
-        salvar(); toast('Vaga '+v.num+' → '+v.status); irPara('vagas');
-      });
-    }
-    document.getElementById('btnSalvarVaga').addEventListener('click', function(){
-      var txt = document.getElementById('vInfo').value;
-      if(txt) v.info = txt;
-      salvar(); toast('Vaga atualizada!'); irPara('vagas');
-    });
-    document.getElementById('btnVoltarVaga').addEventListener('click', function(){ irPara('vagas'); });
-  }, 0);
-}
-
-// ====== VISITANTES ======
-function telaVisitantes(){
-  var dentro = dados.visitantes.filter(function(v){return v.status==='dentro'});
-  var html = '<button id="btnNovoVis" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-plus mr-2"></i>Registrar Visita</button>'
-    + '<h3 class="font-bold text-gray-800 mb-3">No local agora ('+dentro.length+')</h3>';
-  if(dentro.length===0) html += '<p class="text-sm text-gray-400">Nenhum visitante.</p>';
-  for(var i=0; i<dentro.length; i++){
-    var v = dentro[i];
-    html += '<div class="bg-white p-4 rounded-2xl shadow-sm mb-3 flex justify-between items-center">'
-      + '<div><p class="font-bold text-sm">'+v.nome+'</p><p class="text-xs text-gray-500">Apto '+v.apto+' • '+v.entrada+'</p></div>'
-      + '<button data-sair="'+v.id+'" class="text-xs bg-red-50 text-red-600 px-3 py-2 rounded-lg font-semibold">Liberar</button>'
-      + '</div>';
-  }
-  setTimeout(function(){
-    document.getElementById('btnNovoVis').addEventListener('click', abrirFormVisitante);
-    var btns = document.querySelectorAll('[data-sair]');
-    for(var j=0; j<btns.length; j++){
-      btns[j].addEventListener('click', function(){
-        var id = parseInt(this.getAttribute('data-sair'));
-        var vis = dados.visitantes.filter(function(x){return x.id===id})[0];
-        vis.status = 'saiu'; vis.saida = agora();
-        salvar(); toast('Saída registrada!'); irPara('vis');
-      });
-    }
-  }, 0);
-  return html;
-}
-
-function abrirFormVisitante(){
-  document.getElementById('conteudo').innerHTML = ''
-    + '<h2 class="font-bold text-lg mb-4">Registrar Visita</h2>'
-    + '<div class="space-y-3">'
-    + '<input id="vNome" placeholder="Nome do visitante" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<input id="vApto" placeholder="Apartamento destino" class="w-full px-4 py-3 bg-white border rounded-xl">'
-    + '<button id="btnSalvarVis" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Registrar Entrada</button>'
-    + '<button id="btnVoltarVis" class="w-full text-gray-500 py-2">Cancelar</button>'
-    + '</div>';
-  setTimeout(function(){
-    document.getElementById('btnSalvarVis').addEventListener('click', function(){
-      var n = document.getElementById('vNome').value.trim();
-      var a = document.getElementById('vApto').value.trim();
-      if(!n || !a){ toast('Preencha nome e apto'); return; }
-      dados.visitantes.push({ id:Date.now(), nome:n, apto:a, entrada:agora(), status:'dentro' });
-      salvar(); toast('Visita registrada!'); irPara('vis');
-    });
-    document.getElementById('btnVoltarVis').addEventListener('click', function(){ irPara('vis'); });
-  }, 0);
-}
-
-// ====== OCORRÊNCIAS ======
-function telaOcorrencias(){
-  var html = '<button id="btnNovoOcor" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-plus mr-2"></i>Nova Ocorrência</button>';
-  if(dados.ocorrencias.length===0) html += '<p class="text-sm text-gray-400">Nenhuma ocorrência.</p>';
-  for(var i=dados.ocorrencias.length-1; i>=0; i--){
-    var o = dados.ocorrencias[i];
-    html += '<div class="bg-white p-4 rounded-2xl shadow-sm mb-3">'
-      + '<div class="flex justify-between items-start mb-2">'
-      +   '<span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg">'+o.tipo+'</span>'
-      +   '<span class="text-xs text-gray-400">'+o.hora+'</span>'
-      + '</div>'
-      + '<p class="text-sm text-gray-700 mb-2">'+o.texto+'</p>'
-      + '<p class="text-[10px] text-gray-400 mb-2">'+o.autor+'</p>'
-      + (o.resposta ? '<div class="bg-green-50 p-3 rounded-xl text-xs text-green-800"><b>Resposta:</b> '+o.resposta+'</div>' : '')
-      + (o.status==='pendente' ? '<button data-resp="'+o.id+'" class="text-xs text-blue-600 font-semibold mt-2"><i class="fas fa-reply mr-1"></i>Responder</button>' : '')
-      + '</div>';
-  }
-  setTimeout(function(){
-    document.getElementById('btnNovoOcor').addEventListener('click', abrirFormOcor);
-    var btns = document.querySelectorAll('[data-resp]');
-    for(var j=0; j<btns.length; j++){
-      btns[j].addEventListener('click', function(){ abrirRespostaOcor(parseInt(this.getAttribute('data-resp'))); });
-    }
-  }, 0);
-  return html;
-}
-
-function abrirFormOcor(){
-  document.getElementById('conteudo').innerHTML = ''
-    + '<h2 class="font-bold text-lg mb-4">Nova Ocorrência</h2>'
-    + '<div class="space-y-3">'
-    + '<select id="oTipo" class="w-full px-4 py-3 bg-white border rounded-xl"><option>Ocorrência</option><option>Manutenção</option><option>Passagem</option><option>Segurança</option></select>'
-    + '<textarea id="oTexto" rows="3" placeholder="Descreva o fato..." class="w-full px-4 py-3 bg-white border rounded-xl"></textarea>'
-    + '<button id="btnSalvarOcor" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar</button>'
-    + '<button id="btnVoltarOcor" class="w-full text-gray-500 py-2">Cancelar</button>'
-    + '</div>';
-  setTimeout(function(){
-    document.getElementById('btnSalvarOcor').addEventListener('click', function(){
-      var tipo = document.getElementById('oTipo').value;
-      var txt = document.getElementById('oTexto').value.trim();
-      if(!txt){ toast('Descreva a ocorrência'); return; }
-      dados.ocorrencias.push({ id:Date.now(), tipo:tipo, texto:txt, hora:agora(), autor:usuario.nome, status:'pendente', resposta:'' });
-      salvar(); toast('Ocorrência salva!'); irPara('ocor');
-    });
-    document.getElementById('btnVoltarOcor').addEventListener('click', function(){ irPara('ocor'); });
-  }, 0);
-}
-
-function abrirRespostaOcor(id){
-  var o = dados.ocorrencias.filter(function(x){return x.id===id})[0];
-  document.getElementById('conteudo').innerHTML = ''
-    + '<h2 class="font-bold text-lg mb-4">Responder Ocorrência</h2>'
-    + '<div class="space-y-3">'
-    + '<textarea id="oResp" rows="3" class="w-full px-4 py-3 bg-white border rounded-xl">'+(o.resposta||'')+'</textarea>'
-    + '<button id="btnSalvarResp" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">Enviar Resposta</button>'
-    + '<button id="btnVoltarResp" class="w-full text-gray-500 py-2">Cancelar</button>'
-    + '</div>';
-  setTimeout(function(){
-    document.getElementById('btnSalvarResp').addEventListener('click', function(){
-      o.resposta = document.getElementById('oResp').value;
-      o.status = 'resolvida';
-      salvar(); toast('Resposta enviada!'); irPara('ocor');
-    });
-    document.getElementById('btnVoltarResp').addEventListener('click', function(){ irPara('ocor'); });
-  }, 0);
-}
-
-// ====== INICIALIZAÇÃO ======
-carregar();
-document.getElementById('btnEntrar').addEventListener('click', fazerLogin);
-document.getElementById('btnSair').addEventListener('click', sair);
-document.getElementById('btnLimpar').addEventListener('click', function(){
-  if(confirm('Apagar todos os dados do app?')){
-    localStorage.removeItem('condo21');
-    location.reload();
-  }
-});
-document.getElementById('conteudo').addEventListener('click', function(e){
-  var alvo = e.target.closest('[data-bater]');
-  if(alvo) baterPonto(alvo.getAttribute('data-bater'));
-});
+ld();
+document.getElementById('btnE').addEventListener('click',entrar);
+document.getElementById('btnSair').addEventListener('click',function(){U=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('u').value='';document.getElementById('s').value=''});
+document.getElementById('btnL').addEventListener('click',function(){if(confirm('Apagar todos os dados?')){localStorage.removeItem('cg3');location.reload()}});
+document.getElementById('c').addEventListener('click',function(e){var a=e.target.closest('[data-bt]');if(a)btPt(a.getAttribute('data-bt'));var o=e.target.closest('#bO');if(o){sv2=!sv2;var ts=document.getElementById('ts');if(ts)ts.style.filter=sv2?'none':'blur(6px)';o.innerHTML='<i class="fas '+(sv2?'fa-eye':'fa-eye-slash')+'"></i>'}});
 </script>
 </body>
 </html>

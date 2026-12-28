@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CondoGestor</title>
+<title>CondoGestor v4</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>body{font-family:system-ui,sans-serif;background:#f1f5f9}input,select,textarea{font-size:16px}.tab.active{color:#2563eb}</style>
+<style>body{font-family:system-ui,sans-serif;background:#f1f5f9}input,select,textarea{font-size:16px}.tab.active{color:#2563eb}.chat-msg{max-width:80%}.chat-msg.me{margin-left:auto;background:#2563eb;color:white}.chat-msg.them{background:white}</style>
 </head>
 <body>
 
 <div id="login" class="min-h-screen bg-gradient-to-b from-blue-600 to-blue-800 flex flex-col justify-center p-6">
-<div class="text-center mb-8"><div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg"><i class="fas fa-building text-blue-600 text-4xl"></i></div><h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1><p class="text-blue-100">Acesso do Colaborador</p></div>
+<div class="text-center mb-8"><div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg"><i class="fas fa-building text-blue-600 text-4xl"></i></div><h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1><p class="text-blue-100">v4.0</p></div>
 <div class="bg-white rounded-2xl shadow-2xl p-6 space-y-4">
 <div><label class="text-sm font-semibold text-gray-700">Usuário</label><input id="u" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
 <div><label class="text-sm font-semibold text-gray-700">Senha</label><input id="s" type="password" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
@@ -30,10 +30,10 @@
 
 <script>
 var D,U;
-function pad(){return{cfg:{nome:'Res. Parque das Flores',apt:40,vag:6,vis:2},func:[{id:1,nome:'Carlos Silva',cpf:'123.456.789-00',cargo:'Porteiro',sal:2450,login:'carlos',senha:'123',esc:['Dia','Noite','Folga','Dia','Noite','Folga','Folga']}],vag:[],vis:[],oco:[],com:[{id:1,tit:'Elevador em manutenção',txt:'Fora de serviço até 30/12.',resp:''}],pto:[]}}
-function gv(){D.vag=[];var n=1;for(var i=0;i<D.cfg.vag-D.cfg.vis;i++){D.vag.push({id:n++,num:String(i+1).padStart(2,'0'),st:'livre',inf:'Disponível'});}for(var j=0;j<D.cfg.vis;j++){D.vag.push({id:n++,num:'V'+(j+1),st:'livre',inf:'Visitante'});}}
-function sv(){try{localStorage.setItem('cg3',JSON.stringify(D))}catch(e){}}
-function ld(){try{var s=localStorage.getItem('cg3');D=s?JSON.parse(s):pad()}catch(e){D=pad()}if(!D.vag||!D.vag.length)gv();sv()}
+function pad(){return{cfg:{nome:'Res. Parque das Flores',apt:40,vag:6,vis:2},func:[{id:1,nome:'Carlos Silva',cpf:'123.456.789-00',cargo:'Porteiro',sal:2450,vt:true,login:'carlos',senha:'123',esc:[{d:'Dia',h:'07:00-15:00'},{d:'Noite',h:'19:00-07:00'},{d:'Folga',h:''},{d:'Dia',h:'07:00-15:00'},{d:'Noite',h:'19:00-07:00'},{d:'Folga',h:''},{d:'Folga',h:''}]}],vag:[],vis:[],oco:[],com:[{id:1,tit:'Elevador em manutenção',txt:'Fora de serviço até 30/12.',resp:''}],pto:[],msgs:[],reservas:[]}}
+function gv(){D.vag=[];var n=1;for(var i=0;i<D.cfg.vag-D.cfg.vis;i++){D.vag.push({id:n++,num:String(i+1).padStart(2,'0'),st:'livre',inf:'Disponível',res:null})}for(var j=0;j<D.cfg.vis;j++){D.vag.push({id:n++,num:'V'+(j+1),st:'livre',inf:'Visitante',res:null})}}
+function sv(){try{localStorage.setItem('cg4',JSON.stringify(D))}catch(e){}}
+function ld(){try{var s=localStorage.getItem('cg4');D=s?JSON.parse(s):pad()}catch(e){D=pad()}if(!D.vag||!D.vag.length)gv();sv()}
 function hj(){return new Date().toLocaleDateString('pt-BR')}
 function ag(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function ds(){return new Date().getDay()}
@@ -56,7 +56,7 @@ mn();ir('ini');
 
 function mn(){
 var nav=document.getElementById('nav');
-var a=U.p==='g'?[['ini','fa-home','Início'],['eq','fa-users','Equipe'],['pt','fa-clock','Ponto'],['cf','fa-cog','Config']]:[['ini','fa-home','Início'],['vg','fa-car','Vagas'],['vi','fa-user-friends','Visit.'],['pt','fa-fingerprint','Ponto'],['oc','fa-clipboard-list','Ocorr.']];
+var a=U.p==='g'?[['ini','fa-home','Início'],['eq','fa-users','Equipe'],['rh','fa-money-bill','RH'],['pt','fa-clock','Ponto'],['cf','fa-cog','Config']]:[['ini','fa-home','Início'],['vg','fa-car','Vagas'],['vi','fa-user-friends','Visit.'],['pt','fa-fingerprint','Ponto'],['msg','fa-comments','Chat']];
 var h='';for(var i=0;i<a.length;i++){h+='<button data-a="'+a[i][0]+'" class="tab flex-1 flex flex-col items-center py-2 '+(i===0?'active':'text-gray-400')+'"><i class="fas '+a[i][1]+' text-xl mb-1"></i><span class="text-[10px] font-medium">'+a[i][2]+'</span></button>'}
 nav.innerHTML=h;
 var bs=nav.querySelectorAll('.tab');
@@ -64,35 +64,37 @@ for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){for(var k
 }
 
 function ir(a){
-var ts={ini:'Início',eq:'Equipe',pt:U.p==='g'?'Ponto':'Meu Ponto',cf:'Configurações',vg:'Estacionamento',vi:'Visitantes',oc:'Ocorrências'};
+var ts={ini:'Início',eq:'Equipe',rh:'RH',pt:U.p==='g'?'Ponto':'Meu Ponto',cf:'Configurações',vg:'Estacionamento',vi:'Visitantes',msg:'Chat',oc:'Ocorrências'};
 document.getElementById('tit').textContent=ts[a]||'Início';
 var c=document.getElementById('c');
 if(a==='ini')c.innerHTML=rIni();
 else if(a==='eq')c.innerHTML=rEq();
+else if(a==='rh')c.innerHTML=rRh();
 else if(a==='pt')c.innerHTML=rPt();
 else if(a==='cf')c.innerHTML=rCf();
 else if(a==='vg')c.innerHTML=rVg();
 else if(a==='vi')c.innerHTML=rVi();
-else if(a==='oc')c.innerHTML=rOc();
+else if(a==='msg')c.innerHTML=rMsg();
 }
 
 function rIni(){
 if(U.p==='g'){
 var lv=D.vag.filter(function(v){return v.st==='livre'}).length;
 var vi=D.vis.filter(function(v){return v.st==='dentro'}).length;
+var custoFolha=0;for(var i=0;i<D.func.length;i++)custoFolha+=D.func[i].sal;
 var h='<div class="grid grid-cols-2 gap-3 mb-6">';
 h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+D.func.length+'</p><p class="text-xs text-gray-500">Funcionários</p></div>';
 h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+lv+'/'+D.vag.length+'</p><p class="text-xs text-gray-500">Vagas Livres</p></div>';
 h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+vi+'</p><p class="text-xs text-gray-500">Visitantes</p></div>';
-h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">'+D.oco.length+'</p><p class="text-xs text-gray-500">Ocorrências</p></div></div>';
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><p class="text-2xl font-bold">R$ '+(custoFolha/1000).toFixed(1)+'k</p><p class="text-xs text-gray-500">Folha Mensal</p></div></div>';
 h+='<h3 class="font-bold text-gray-800 mb-3">Comunicados</h3><div class="bg-white rounded-2xl shadow-sm divide-y">';
 for(var i=0;i<D.com.length;i++){var c=D.com[i];h+='<div class="p-4"><p class="font-bold text-sm">'+c.tit+'</p><p class="text-xs text-gray-500 mt-1">'+c.txt+'</p>'+(c.resp?'<div class="bg-green-50 p-2 rounded-lg text-xs mt-2 text-green-800"><b>Resposta:</b> '+c.resp+'</div>':'')+'</div>'}
 return h+'</div>';
 }else{
 var f=D.func.filter(function(x){return x.id===U.id})[0];var d=ds();var e=f.esc[d];
 var dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];var eh='';
-for(var i=0;i<7;i++){var co=f.esc[i]==='Folga'?'text-green-600':(f.esc[i]==='Noite'?'text-indigo-600':'text-blue-600');var ro=f.esc[i]==='Folga'?'FOL':(f.esc[i]==='Dia'?'DIA':'NOI');var dt=i===d?'ring-2 ring-blue-500 rounded-lg':'';eh+='<div class="text-center p-1 '+dt+'"><p class="text-[10px] text-gray-400">'+dias[i]+'</p><p class="text-[10px] font-bold '+co+'">'+ro+'</p></div>'}
-var tr=e==='Folga'?'FOLGA HOJE 🎉':'Trabalho — '+(e==='Dia'?'07:00 às 19:00':'19:00 às 07:00');
+for(var i=0;i<7;i++){var co=f.esc[i].d==='Folga'?'text-green-600':(f.esc[i].d==='Noite'?'text-indigo-600':'text-blue-600');var ro=f.esc[i].d==='Folga'?'FOL':(f.esc[i].d==='Dia'?'DIA':'NOI');var dt=i===d?'ring-2 ring-blue-500 rounded-lg':'';eh+='<div class="text-center p-1 '+dt+'"><p class="text-[10px] text-gray-400">'+dias[i]+'</p><p class="text-[10px] font-bold '+co+'">'+ro+'</p><p class="text-[9px] text-gray-400">'+(f.esc[i].h||'')+'</p></div>'}
+var tr=e.d==='Folga'?'FOLGA HOJE 🎉':'Trabalho — '+e.h;
 var h='<div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6"><p class="text-blue-100 text-sm">Olá, '+f.nome+'</p><p class="text-xl font-bold mt-2">'+tr+'</p></div>';
 h+='<h3 class="font-bold text-gray-800 mb-3">Minha Escala</h3><div class="grid grid-cols-7 gap-1 bg-white rounded-2xl p-3 shadow-sm mb-6">'+eh+'</div>';
 h+='<h3 class="font-bold text-gray-800 mb-3">Comunicados</h3><div class="bg-white rounded-2xl shadow-sm divide-y">';
@@ -103,7 +105,7 @@ return h+'</div>';
 function rEq(){
 var h='<button id="bNF" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-user-plus mr-2"></i>Cadastrar</button>';
 for(var i=0;i<D.func.length;i++){var f=D.func[i];
-h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start"><div><p class="font-bold text-gray-800">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+' • '+f.login+'</p></div><button data-ed="'+f.id+'" class="text-blue-600"><i class="fas fa-pen"></i></button></div><div class="flex justify-between items-center mt-3 pt-3 border-t"><span class="text-xs text-gray-500">R$ '+f.sal.toFixed(2).replace('.',',')+'</span><span class="text-xs text-gray-400">'+f.esc[ds()]+'</span></div></div>'}
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start"><div><p class="font-bold text-gray-800">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+' • '+f.login+'</p></div><button data-ed="'+f.id+'" class="text-blue-600"><i class="fas fa-pen"></i></button></div><div class="flex justify-between items-center mt-3 pt-3 border-t"><span class="text-xs text-gray-500">R$ '+f.sal.toFixed(2).replace('.',',')+(f.vt?' - VT':'')+'</span><span class="text-xs text-gray-400">'+f.esc[ds()].d+'</span></div></div>'}
 setTimeout(function(){document.getElementById('bNF').addEventListener('click',function(){fForm(null)});var bs=document.querySelectorAll('[data-ed]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){fForm(parseInt(this.getAttribute('data-ed')))})}},0);
 return h;
 }
@@ -111,17 +113,32 @@ return h;
 function fForm(id){
 var f=id?D.func.filter(function(x){return x.id===id})[0]:null;
 var dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];var eh='';
-for(var i=0;i<7;i++){var sl=f?f.esc[i]:'Dia';eh+='<div class="flex items-center gap-2 mb-2"><span class="w-20 text-xs font-semibold">'+dias[i]+'</span><select id="e'+i+'" class="flex-1 px-3 py-2 bg-gray-50 border rounded-lg"><option '+(sl==='Dia'?'selected':'')+'>Dia</option><option '+(sl==='Noite'?'selected':'')+'>Noite</option><option '+(sl==='Folga'?'selected':'')+'>Folga</option></select></div>'}
-document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">'+(f?'Editar':'Cadastrar')+'</h2><div class="space-y-3"><input id="fN" placeholder="Nome" value="'+(f?f.nome:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><div class="grid grid-cols-2 gap-3"><input id="fC" placeholder="CPF" value="'+(f?f.cpf:'')+'" class="px-4 py-3 bg-white border rounded-xl"><input id="fM" placeholder="Matrícula" value="'+(f?f.login:'FUNC-000')+'" class="px-4 py-3 bg-white border rounded-xl"></div><input id="fG" placeholder="Cargo" value="'+(f?f.cargo:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="fS" type="number" step="0.01" placeholder="Salário" value="'+(f?f.sal:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><div class="grid grid-cols-2 gap-3"><input id="fL" placeholder="Login" value="'+(f?f.login:'')+'" class="px-4 py-3 bg-white border rounded-xl"><input id="fP" placeholder="Senha" value="'+(f?f.senha:'')+'" class="px-4 py-3 bg-white border rounded-xl"></div><p class="font-bold text-sm mt-4">Escala</p>'+eh+'<button id="bSF" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold mt-4">Salvar</button><button id="bVF" class="w-full text-gray-500 py-2">Voltar</button></div>';
+for(var i=0;i<7;i++){
+var sl=f?f.esc[i].d:'Dia';var hl=f?f.esc[i].h:'07:00-15:00';
+eh+='<div class="mb-3"><p class="text-xs font-semibold mb-1">'+dias[i]+'</p><div class="flex gap-2"><select id="ed'+i+'" class="flex-1 px-3 py-2 bg-gray-50 border rounded-lg"><option '+(sl==='Dia'?'selected':'')+'>Dia</option><option '+(sl==='Noite'?'selected':'')+'>Noite</option><option '+(sl==='Folga'?'selected':'')+'>Folga</option></select><input id="eh'+i+'" placeholder="07:00-15:00" value="'+hl+'" class="flex-1 px-3 py-2 bg-gray-50 border rounded-lg"></div></div>'}
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">'+(f?'Editar':'Cadastrar')+'</h2><div class="space-y-3"><input id="fN" placeholder="Nome" value="'+(f?f.nome:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><div class="grid grid-cols-2 gap-3"><input id="fC" placeholder="CPF" value="'+(f?f.cpf:'')+'" class="px-4 py-3 bg-white border rounded-xl"><input id="fM" placeholder="Matrícula" value="'+(f?f.login:'FUNC-000')+'" class="px-4 py-3 bg-white border rounded-xl"></div><input id="fG" placeholder="Cargo" value="'+(f?f.cargo:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="fS" type="number" step="0.01" placeholder="Salário" value="'+(f?f.sal:'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><div class="flex items-center gap-2"><input type="checkbox" id="fVt" '+(f&&f.vt?'checked':'')+' class="w-5 h-5"><label for="fVt" class="text-sm">Desconta Vale-Transporte</label></div><div class="grid grid-cols-2 gap-3"><input id="fL" placeholder="Login" value="'+(f?f.login:'')+'" class="px-4 py-3 bg-white border rounded-xl"><input id="fP" placeholder="Senha" value="'+(f?f.senha:'')+'" class="px-4 py-3 bg-white border rounded-xl"></div><p class="font-bold text-sm mt-4">Escala Semanal</p>'+eh+'<button id="bSF" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold mt-4">Salvar</button><button id="bVF" class="w-full text-gray-500 py-2">Voltar</button></div>';
 setTimeout(function(){document.getElementById('bSF').addEventListener('click',function(){sFunc(id)});document.getElementById('bVF').addEventListener('click',function(){ir('eq')})},0);
 }
 
 function sFunc(id){
-var n=document.getElementById('fN').value.trim(),c=document.getElementById('fC').value.trim(),m=document.getElementById('fM').value.trim(),g=document.getElementById('fG').value.trim(),s=parseFloat(document.getElementById('fS').value)||0,l=document.getElementById('fL').value.trim().toLowerCase(),p=document.getElementById('fP').value;
+var n=document.getElementById('fN').value.trim(),c=document.getElementById('fC').value.trim(),m=document.getElementById('fM').value.trim(),g=document.getElementById('fG').value.trim(),s=parseFloat(document.getElementById('fS').value)||0,vt=document.getElementById('fVt').checked,l=document.getElementById('fL').value.trim().toLowerCase(),p=document.getElementById('fP').value;
 if(!n||!g||!l||!p){toast('Preencha os campos');return}
-var e=[];for(var i=0;i<7;i++)e.push(document.getElementById('e'+i).value);
-if(id){var f=D.func.filter(function(x){return x.id===id})[0];f.nome=n;f.cpf=c;f.login=m;f.cargo=g;f.sal=s;f.login=l;f.senha=p;f.esc=e}else{var ni=1;for(var k=0;k<D.func.length;k++)if(D.func[k].id>=ni)ni=D.func[k].id+1;D.func.push({id:ni,nome:n,cpf:c,login:m,cargo:g,sal:s,login:l,senha:p,esc:e})}
+var e=[];for(var i=0;i<7;i++)e.push({d:document.getElementById('ed'+i).value,h:document.getElementById('eh'+i).value});
+if(id){var f=D.func.filter(function(x){return x.id===id})[0];f.nome=n;f.cpf=c;f.login=m;f.cargo=g;f.sal=s;f.vt=vt;f.login=l;f.senha=p;f.esc=e}else{var ni=1;for(var k=0;k<D.func.length;k++)if(D.func[k].id>=ni)ni=D.func[k].id+1;D.func.push({id:ni,nome:n,cpf:c,login:m,cargo:g,sal:s,vt:vt,login:l,senha:p,esc:e})}
 sv();toast('Salvo!');ir('eq');
+}
+
+function rRh(){
+var h='<h2 class="font-bold text-lg mb-4">RH — Folha de Pagamento</h2>';
+var total=0;
+for(var i=0;i<D.func.length;i++){
+var f=D.func[i];var vt=f.sal*0.06;var liq=f.sal-(f.vt?vt:0);total+=liq;
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start mb-2"><div><p class="font-bold text-gray-800">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+'</p></div><span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">'+f.esc[ds()].d+'</span></div>';
+h+='<div class="space-y-1 text-sm"><div class="flex justify-between"><span class="text-gray-600">Salário Base:</span><span class="font-semibold">R$ '+f.sal.toFixed(2).replace('.',',')+'</span></div>';
+if(f.vt)h+='<div class="flex justify-between text-red-600"><span>Vale-Transporte (6%):</span><span>- R$ '+vt.toFixed(2).replace('.',',')+'</span></div>';
+h+='<div class="flex justify-between border-t pt-2 mt-2"><span class="font-bold">Líquido:</span><span class="font-bold text-green-600">R$ '+liq.toFixed(2).replace('.',',')+'</span></div></div></div>'}
+h+='<div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 rounded-2xl shadow-lg"><p class="text-sm opacity-80">Total da Folha</p><p class="text-2xl font-bold">R$ '+total.toFixed(2).replace('.',',')+'</p></div>';
+return h;
 }
 
 var sv2=true;
@@ -145,7 +162,7 @@ function btPt(t){var p=D.pto.filter(function(x){return x.fid===U.id&&x.d===hj()}
 function cPt(id){
 var p=D.pto.filter(function(x){return x.fid===id&&x.d===hj()})[0]||{};
 document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Corrigir Ponto</h2><div class="space-y-3"><input id="cE" placeholder="Entrada" value="'+(p.en||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="cA" placeholder="Saída Almoço" value="'+(p.as||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="cV" placeholder="Volta Almoço" value="'+(p.av||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="cS" placeholder="Saída" value="'+(p.sa||'')+'" class="w-full px-4 py-3 bg-white border rounded-xl"><button id="bSC" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar</button><button id="bVC" class="w-full text-gray-500 py-2">Voltar</button></div>';
-setTimeout(function(){document.getElementById('bSC').addEventListener('click',function(){p.en=document.getElementById('cE').value;p.as=document.getElementById('cA').value;p.av=document.getElementById('cAV').value;p.sa=document.getElementById('cS').value;if(!D.pto.filter(function(x){return x.fid===id&&x.d===hj()}).length)D.pto.push(p);sv();toast('Corrigido!');ir('pt')});document.getElementById('bVC').addEventListener('click',function(){ir('pt')})},0);
+setTimeout(function(){document.getElementById('bSC').addEventListener('click',function(){p.en=document.getElementById('cE').value;p.as=document.getElementById('cA').value;p.av=document.getElementById('cV').value;p.sa=document.getElementById('cS').value;if(!D.pto.filter(function(x){return x.fid===id&&x.d===hj()}).length)D.pto.push(p);sv();toast('Corrigido!');ir('pt')});document.getElementById('bVC').addEventListener('click',function(){ir('pt')})},0);
 }
 
 function rCf(){
@@ -159,16 +176,21 @@ D.cfg.nome=document.getElementById('cN').value;D.cfg.apt=parseInt(document.getEl
 
 function rVg(){
 var h='<div class="flex gap-2 mb-4 overflow-x-auto pb-2"><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span></div><div class="grid grid-cols-3 gap-3">';
-for(var i=0;i<D.vag.length;i++){var v=D.vag[i];var co=v.st==='livre'?'bg-green-500':(v.st==='morador'?'bg-blue-500':'bg-yellow-500');h+='<button data-vg="'+v.id+'" class="bg-white p-4 rounded-2xl shadow-sm text-center relative overflow-hidden"><div class="absolute top-0 left-0 right-0 h-1 '+co+'"></div><p class="text-2xl font-bold mt-1">'+v.num+'</p><p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold">'+v.st+'</p></button>'}
-h+='</div>';
-setTimeout(function(){var bs=document.querySelectorAll('[data-vg]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){dVg(parseInt(this.getAttribute('data-vg')))})}},0);
+for(var i=0;i<D.vag.length;i++){var v=D.vag[i];var co=v.st==='livre'?'bg-green-500':(v.st==='morador'?'bg-blue-500':'bg-yellow-500');h+='<button data-vg="'+v.id+'" class="bg-white p-4 rounded-2xl shadow-sm text-center relative overflow-hidden"><div class="absolute top-0 left-0 right-0 h-1 '+co+'"></div><p class="text-2xl font-bold mt-1">'+v.num+'</p><p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold">'+v.st+'</p>'+(v.res?'<p class="text-[9px] text-blue-600 mt-1">'+v.res+'</p>':'')+'</button>'}
+h+='</div><button id="bRV" class="w-full bg-purple-600 text-white py-4 rounded-2xl font-bold mt-6"><i class="fas fa-calendar-plus mr-2"></i>Reservar Vaga</button>';
+setTimeout(function(){var bs=document.querySelectorAll('[data-vg]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){dVg(parseInt(this.getAttribute('data-vg')))})}document.getElementById('bRV').addEventListener('click',fRes)},0);
 return h;
 }
 
 function dVg(id){
 var v=D.vag.filter(function(x){return x.id===id})[0];
-document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-2">Vaga '+v.num+'</h2><p class="text-sm text-gray-500 mb-4">'+v.inf+'</p><div class="space-y-2"><button data-st="livre" class="w-full py-3 rounded-xl bg-green-500 text-white font-bold">LIVRE</button><button data-st="morador" class="w-full py-3 rounded-xl bg-blue-500 text-white font-bold">MORADOR</button><button data-st="visitante" class="w-full py-3 rounded-xl bg-yellow-500 text-white font-bold">VISITANTE</button></div><input id="vI" placeholder="Ex: Apto 203 / até 18h" class="w-full px-4 py-3 bg-white border rounded-xl mt-3"><button id="bSV" class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold mt-2">Salvar</button><button id="bVV" class="w-full text-gray-500 py-2">Voltar</button>';
-setTimeout(function(){var bs=document.querySelectorAll('[data-st]');for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){v.st=this.getAttribute('data-st');if(v.st==='livre')v.inf='Disponível';sv();toast('Vaga '+v.num+' → '+v.st);ir('vg')})}document.getElementById('bSV').addEventListener('click',function(){var t=document.getElementById('vI').value;if(t)v.inf=t;sv();toast('Atualizada!');ir('vg')});document.getElementById('bVV').addEventListener('click',function(){ir('vg')})},0);
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-2">Vaga '+v.num+'</h2><p class="text-sm text-gray-500 mb-4">'+v.inf+(v.res?'<br>Reserva: '+v.res:'')+'</p><div class="space-y-2"><button data-st="livre" class="w-full py-3 rounded-xl bg-green-500 text-white font-bold">LIVRE</button><button data-st="morador" class="w-full py-3 rounded-xl bg-blue-500 text-white font-bold">MORADOR</button><button data-st="visitante" class="w-full py-3 rounded-xl bg-yellow-500 text-white font-bold">VISITANTE</button></div><input id="vI" placeholder="Ex: Apto 203 / até 18h" class="w-full px-4 py-3 bg-white border rounded-xl mt-3"><button id="bSV" class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold mt-2">Salvar</button><button id="bVV" class="w-full text-gray-500 py-2">Voltar</button>';
+setTimeout(function(){var bs=document.querySelectorAll('[data-st]');for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){v.st=this.getAttribute('data-st');if(v.st==='livre'){v.inf='Disponível';v.res=null}sv();toast('Vaga '+v.num+' → '+v.st);ir('vg')})}document.getElementById('bSV').addEventListener('click',function(){var t=document.getElementById('vI').value;if(t)v.inf=t;sv();toast('Atualizada!');ir('vg')});document.getElementById('bVV').addEventListener('click',function(){ir('vg')})},0);
+}
+
+function fRes(){
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Reservar Vaga</h2><div class="space-y-3"><select id="rV" class="w-full px-4 py-3 bg-white border rounded-xl"></select><input id="rA" placeholder="Apartamento" class="w-full px-4 py-3 bg-white border rounded-xl"><input id="rD" type="date" class="w-full px-4 py-3 bg-white border rounded-xl"><div class="grid grid-cols-2 gap-3"><input id="rH1" type="time" class="px-4 py-3 bg-white border rounded-xl"><input id="rH2" type="time" class="px-4 py-3 bg-white border rounded-xl"></select><button id="bSR" class="w-full bg-purple-600 text-white py-4 rounded-xl font-bold">Reservar</button><button id="bVR" class="w-full text-gray-500 py-2">Voltar</button></div>';
+setTimeout(function(){var sel=document.getElementById('rV');for(var i=0;i<D.vag.length;i++){var v=D.vag[i];if(v.st==='livre'){var o=document.createElement('option');o.value=v.id;o.textContent='Vaga '+v.num;sel.appendChild(o)}}document.getElementById('bSR').addEventListener('click',function(){var vid=parseInt(sel.value),apto=document.getElementById('rA').value,data=document.getElementById('rD').value,h1=document.getElementById('rH1').value,h2=document.getElementById('rH2').value;if(!apto||!data||!h1||!h2){toast('Preencha tudo');return}var v=D.vag.filter(function(x){return x.id===vid})[0];v.st='visitante';v.res='Apto '+apto+' • '+data+' '+h1+'-'+h2;sv();toast('Reservada!');ir('vg')});document.getElementById('bVR').addEventListener('click',function(){ir('vg')})},0);
 }
 
 function rVi(){
@@ -185,30 +207,33 @@ document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Regis
 setTimeout(function(){document.getElementById('bSVi').addEventListener('click',function(){var n=document.getElementById('vN').value.trim(),a=document.getElementById('vA').value.trim();if(!n||!a){toast('Preencha tudo');return}D.vis.push({id:Date.now(),nome:n,apto:a,en:ag(),st:'dentro'});sv();toast('Registrado!');ir('vi')});document.getElementById('bVVi').addEventListener('click',function(){ir('vi')})},0);
 }
 
-function rOc(){
-var h='<button id="bNO" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-plus mr-2"></i>Nova Ocorrência</button>';
-if(!D.oco.length)h+='<p class="text-sm text-gray-400">Nenhuma ocorrência.</p>';
-for(var i=D.oco.length-1;i>=0;i--){var o=D.oco[i];h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start mb-2"><span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg">'+o.tipo+'</span><span class="text-xs text-gray-400">'+o.hora+'</span></div><p class="text-sm text-gray-700 mb-2">'+o.txt+'</p><p class="text-[10px] text-gray-400 mb-2">'+o.aut+'</p>'+(o.resp?'<div class="bg-green-50 p-3 rounded-xl text-xs text-green-800"><b>Resposta:</b> '+o.resp+'</div>':'')+(o.st==='pendente'?'<button data-ro="'+o.id+'" class="text-xs text-blue-600 font-semibold mt-2"><i class="fas fa-reply mr-1"></i>Responder</button>':'')+'</div>'}
-setTimeout(function(){document.getElementById('bNO').addEventListener('click',fOc);var bs=document.querySelectorAll('[data-ro]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){rOc2(parseInt(this.getAttribute('data-ro')))})}},0);
+function rMsg(){
+var h='<div class="bg-white rounded-2xl shadow-sm p-4 mb-4"><h3 class="font-bold text-gray-800 mb-3">Nova Mensagem</h3><input id="mA" placeholder="Apartamento (ex: 203)" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><textarea id="mT" rows="3" placeholder="Sua mensagem..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"></textarea><button id="bSM" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Enviar</button></div><h3 class="font-bold text-gray-800 mb-3">Conversas</h3><div class="space-y-3">';
+var aps={};for(var i=0;i<D.msgs.length;i++){var m=D.msgs[i];if(!aps[m.apto])aps[m.apto]=[];aps[m.apto].push(m)}
+var keys=Object.keys(aps);
+if(!keys.length)h+='<p class="text-sm text-gray-400">Nenhuma mensagem.</p>';
+for(var i=0;i<keys.length;i++){var apto=keys[i];var msgs=aps[apto];var ult=msgs[msgs.length-1];
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><div class="flex justify-between items-start mb-2"><p class="font-bold text-gray-800">Apto '+apto+'</p><span class="text-xs text-gray-400">'+ult.hora+'</span></div><p class="text-sm text-gray-600 mb-2">'+ult.txt+'</p><button data-chat="'+apto+'" class="text-xs text-blue-600 font-semibold"><i class="fas fa-comments mr-1"></i>Abrir chat</button></div>'}
+h+='</div>';
+setTimeout(function(){document.getElementById('bSM').addEventListener('click',function(){var a=document.getElementById('mA').value.trim(),t=document.getElementById('mT').value.trim();if(!a||!t){toast('Preencha tudo');return}D.msgs.push({id:Date.now(),apto:a,txt:t,hora:ag(),de:U.p==='g'?'Portaria':'Morador'});sv();toast('Enviada!');ir('msg')});var bs=document.querySelectorAll('[data-chat]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){chat(this.getAttribute('data-chat'))})}},0);
 return h;
 }
 
-function fOc(){
-document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Nova Ocorrência</h2><div class="space-y-3"><select id="oT" class="w-full px-4 py-3 bg-white border rounded-xl"><option>Ocorrência</option><option>Manutenção</option><option>Passagem</option><option>Segurança</option></select><textarea id="oX" rows="3" placeholder="Descreva..." class="w-full px-4 py-3 bg-white border rounded-xl"></textarea><button id="bSO" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Salvar</button><button id="bVO" class="w-full text-gray-500 py-2">Voltar</button></div>';
-setTimeout(function(){document.getElementById('bSO').addEventListener('click',function(){var t=document.getElementById('oT').value,x=document.getElementById('oX').value.trim();if(!x){toast('Descreva');return}D.oco.push({id:Date.now(),tipo:t,txt:x,hora:ag(),aut:U.n,st:'pendente',resp:''});sv();toast('Salva!');ir('oc')});document.getElementById('bVO').addEventListener('click',function(){ir('oc')})},0);
-}
-
-function rOc2(id){
-var o=D.oco.filter(function(x){return x.id===id})[0];
-document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Responder</h2><div class="space-y-3"><textarea id="oR" rows="3" class="w-full px-4 py-3 bg-white border rounded-xl">'+(o.resp||'')+'</textarea><button id="bSR" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">Enviar</button><button id="bVR" class="w-full text-gray-500 py-2">Voltar</button></div>';
-setTimeout(function(){document.getElementById('bSR').addEventListener('click',function(){o.resp=document.getElementById('oR').value;o.st='resolvida';sv();toast('Enviada!');ir('oc')});document.getElementById('bVR').addEventListener('click',function(){ir('oc')})},0);
+function chat(apto){
+var msgs=D.msgs.filter(function(m){return m.apto===apto});
+var h='<div class="flex items-center gap-2 mb-4"><button id="bVC" class="text-gray-400"><i class="fas fa-arrow-left"></i></button><h2 class="font-bold text-lg">Apto '+apto+'</h2></div><div class="space-y-3 mb-4 max-h-96 overflow-y-auto">';
+for(var i=0;i<msgs.length;i++){var m=msgs[i];var cls=m.de==='Portaria'?'me':'them';h+='<div class="chat-msg '+cls+' p-3 rounded-xl"><p class="text-xs opacity-70 mb-1">'+m.de+' • '+m.hora+'</p><p class="text-sm">'+m.txt+'</p></div>'}
+h+='</div><textarea id="cT" rows="2" placeholder="Responder..." class="w-full px-4 py-3 bg-white border rounded-xl mb-3"></textarea><button id="bSC" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Enviar</button>';
+document.getElementById('c').innerHTML=h;
+setTimeout(function(){document.getElementById('bVC').addEventListener('click',function(){ir('msg')});document.getElementById('bSC').addEventListener('click',function(){var t=document.getElementById('cT').value.trim();if(!t){toast('Digite algo');return}D.msgs.push({id:Date.now(),apto:apto,txt:t,hora:ag(),de:U.p==='g'?'Portaria':'Morador'});sv();chat(apto)})},0);
 }
 
 ld();
 document.getElementById('btnE').addEventListener('click',entrar);
 document.getElementById('btnSair').addEventListener('click',function(){U=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('u').value='';document.getElementById('s').value=''});
-document.getElementById('btnL').addEventListener('click',function(){if(confirm('Apagar todos os dados?')){localStorage.removeItem('cg3');location.reload()}});
+document.getElementById('btnL').addEventListener('click',function(){if(confirm('Apagar todos os dados?')){localStorage.removeItem('cg4');location.reload()}});
 document.getElementById('c').addEventListener('click',function(e){var a=e.target.closest('[data-bt]');if(a)btPt(a.getAttribute('data-bt'));var o=e.target.closest('#bO');if(o){sv2=!sv2;var ts=document.getElementById('ts');if(ts)ts.style.filter=sv2?'none':'blur(6px)';o.innerHTML='<i class="fas '+(sv2?'fa-eye':'fa-eye-slash')+'"></i>'}});
+document.getElementById('c').addEventListener('click',function(e){var b=e.target.closest('#bSCf');if(b)sCf()});
 </script>
 </body>
 </html>

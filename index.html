@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CondoGestor v5</title>
+<title>CondoGestor v5.2</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>body{font-family:system-ui,sans-serif;background:#f1f5f9}input,select,textarea{font-size:16px}.tab.active{color:#2563eb}.chat-msg{max-width:80%}.chat-msg.me{margin-left:auto;background:#2563eb;color:white;border-radius:18px 18px 4px 18px}.chat-msg.them{background:white;border-radius:18px 18px 18px 4px}</style>
+<style>body{font-family:system-ui,sans-serif;background:#f1f5f9}input,select,textarea{font-size:16px}.tab.active{color:#2563eb}.chat-msg{max-width:80%}.chat-msg.me{margin-left:auto;background:#2563eb;color:white;border-radius:18px 18px 4px 18px}.chat-msg.them{background:white;border-radius:18px 18px 18px 4px}.chat-msg.gestor{background:#7c3aed;color:white;border-radius:18px 18px 4px 18px}.chat-msg.escalada{background:#fef3c7;border-left:4px solid #f59e0b}</style>
 </head>
 <body>
 
 <div id="login" class="min-h-screen bg-gradient-to-b from-blue-600 to-blue-800 flex flex-col justify-center p-6">
-<div class="text-center mb-8"><div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg"><i class="fas fa-building text-blue-600 text-4xl"></i></div><h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1><p class="text-blue-100">v5.0 — Mural + Chat</p></div>
+<div class="text-center mb-8"><div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg"><i class="fas fa-building text-blue-600 text-4xl"></i></div><h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1><p class="text-blue-100">v5.2 — Chat Privativo</p></div>
 <div class="bg-white rounded-2xl shadow-2xl p-6 space-y-4">
 <div><label class="text-sm font-semibold text-gray-700">Usuário</label><input id="u" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
 <div><label class="text-sm font-semibold text-gray-700">Senha</label><input id="s" type="password" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
@@ -29,16 +29,15 @@
 <div id="t" class="fixed top-4 left-4 right-4 bg-gray-800 text-white px-4 py-3 rounded-xl shadow-2xl transition-transform z-50" style="transform:translateY(-150px)"><span id="tm"></span></div>
 
 <script>
-var D,U,NAO_LIDAS={};
+var D,U;
 function pad(){return{cfg:{nome:'Res. Parque das Flores',apt:40,vag:6,vis:2},func:[{id:1,nome:'Carlos Silva',cpf:'123.456.789-00',cargo:'Porteiro',sal:2450,vt:true,login:'carlos',senha:'123',esc:[{d:'Dia',h:'07:00-15:00'},{d:'Noite',h:'19:00-07:00'},{d:'Folga',h:''},{d:'Dia',h:'07:00-15:00'},{d:'Noite',h:'19:00-07:00'},{d:'Folga',h:''},{d:'Folga',h:''}]}],vag:[],vis:[],oco:[],com:[],mural:[{id:1,txt:'Bem-vindos ao CondoGestor! Use o mural para avisos gerais.',autor:'Sistema',hora:'00:00',data:new Date().toLocaleDateString('pt-BR')}],pto:[],msgs:[],reservas:[]}}
 function gv(){D.vag=[];var n=1;for(var i=0;i<D.cfg.vag-D.cfg.vis;i++){D.vag.push({id:n++,num:String(i+1).padStart(2,'0'),st:'livre',inf:'Disponível',res:null})}for(var j=0;j<D.cfg.vis;j++){D.vag.push({id:n++,num:'V'+(j+1),st:'livre',inf:'Visitante',res:null})}}
-function sv(){try{localStorage.setItem('cg5',JSON.stringify(D))}catch(e){}}
-function ld(){try{var s=localStorage.getItem('cg5');D=s?JSON.parse(s):pad()}catch(e){D=pad()}if(!D.vag||!D.vag.length)gv();sv()}
+function sv(){try{localStorage.setItem('cg52',JSON.stringify(D))}catch(e){}}
+function ld(){try{var s=localStorage.getItem('cg52');D=s?JSON.parse(s):pad()}catch(e){D=pad()}if(!D.vag||!D.vag.length)gv();sv()}
 function hj(){return new Date().toLocaleDateString('pt-BR')}
 function ag(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function ds(){return new Date().getDay()}
 function toast(m){document.getElementById('tm').textContent=m;var t=document.getElementById('t');t.style.transform='translateY(16px)';setTimeout(function(){t.style.transform='translateY(-150px)'},2200)}
-function contNaoLidas(){var c=0;for(var k in NAO_LIDAS)c+=NAO_LIDAS[k];return c}
 
 function entrar(){
 var u=document.getElementById('u').value.trim().toLowerCase();
@@ -57,7 +56,12 @@ mn();ir('ini');
 
 function mn(){
 var nav=document.getElementById('nav');
-var a=U.p==='g'?[['ini','fa-home','Início'],['eq','fa-users','Equipe'],['rh','fa-money-bill','RH'],['pt','fa-clock','Ponto'],['cf','fa-cog','Config']]:[['ini','fa-home','Início'],['vg','fa-car','Vagas'],['vi','fa-user-friends','Visit.'],['pt','fa-fingerprint','Ponto'],['msg','fa-comments','Chat']];
+var a;
+if(U.p==='g'){
+  a=[['ini','fa-home','Início'],['eq','fa-users','Equipe'],['rh','fa-money-bill','RH'],['pt','fa-clock','Ponto'],['msg','fa-comments','Chat'],['cf','fa-cog','Config']];
+}else{
+  a=[['ini','fa-home','Início'],['vg','fa-car','Vagas'],['vi','fa-user-friends','Visit.'],['pt','fa-fingerprint','Ponto'],['msg','fa-comments','Chat']];
+}
 var h='';for(var i=0;i<a.length;i++){
 var badge='';
 if(a[i][0]==='msg'){var nl=contNaoLidas();if(nl>0)badge='<span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">'+nl+'</span>'}
@@ -81,13 +85,23 @@ else if(a==='vi')c.innerHTML=rVi();
 else if(a==='msg')c.innerHTML=rMsg();
 }
 
+function contNaoLidas(){
+var c=0;
+for(var i=0;i<D.msgs.length;i++){
+  var m=D.msgs[i];
+  if(!m.lido){
+    if(U.p==='g' && m.apto.indexOf('func_')===0 && m.de!=='Gestor')c++;
+    else if(U.p==='f' && m.apto.indexOf('func_')===-1 && m.de!=='Portaria' && m.de!=='Gestor')c++;
+  }
+}
+return c;
+}
+
 function rIni(){
 var h='';
-// MURAL
 h+='<div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg"><i class="fas fa-bullhorn mr-2"></i>Mural de Avisos</h3>';
-if(U.p==='g')h+='<button id="bNM" class="text-xs bg-white text-purple-700 px-3 py-1 rounded-lg font-bold"><i class="fas fa-plus mr-1"></i>Novo</button>';
-else h+='<button id="bNM" class="text-xs bg-white text-purple-700 px-3 py-1 rounded-lg font-bold"><i class="fas fa-plus mr-1"></i>Avisar</button>';
+h+='<button id="bNM" class="text-xs bg-white text-purple-700 px-3 py-1 rounded-lg font-bold"><i class="fas fa-plus mr-1"></i>Novo</button>';
 h+='</div>';
 if(D.mural.length===0)h+='<p class="text-sm opacity-80">Nenhum aviso no mural.</p>';
 else{
@@ -96,7 +110,6 @@ h+='<div class="bg-white/20 backdrop-blur rounded-xl p-3 mb-2"><p class="text-sm
 if(D.mural.length>max)h+='<button id="bVM" class="text-xs underline opacity-80">Ver todos ('+D.mural.length+')</button>'}
 h+='</div>';
 
-// COMUNICADOS
 h+='<h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-bell mr-2 text-yellow-500"></i>Comunicados</h3><div class="bg-white rounded-2xl shadow-sm divide-y">';
 if(D.com.length===0)h+='<p class="p-4 text-sm text-gray-400">Nenhum comunicado.</p>';
 for(var i=0;i<D.com.length;i++){var c=D.com[i];h+='<div class="p-4"><p class="font-bold text-sm">'+c.tit+'</p><p class="text-xs text-gray-500 mt-1">'+c.txt+'</p>'+(c.resp?'<div class="bg-green-50 p-2 rounded-lg text-xs mt-2 text-green-800"><b>Resposta:</b> '+c.resp+'</div>':'')+'</div>'}
@@ -121,8 +134,8 @@ setTimeout(function(){document.getElementById('bSM').addEventListener('click',fu
 function rEq(){
 var h='<button id="bNF" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-user-plus mr-2"></i>Cadastrar</button>';
 for(var i=0;i<D.func.length;i++){var f=D.func[i];
-h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start"><div><p class="font-bold text-gray-800">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+' • '+f.login+'</p></div><button data-ed="'+f.id+'" class="text-blue-600"><i class="fas fa-pen"></i></button></div><div class="flex justify-between items-center mt-3 pt-3 border-t"><span class="text-xs text-gray-500">R$ '+f.sal.toFixed(2).replace('.',',')+(f.vt?' - VT':'')+'</span><span class="text-xs text-gray-400">'+f.esc[ds()].d+'</span></div></div>'}
-setTimeout(function(){document.getElementById('bNF').addEventListener('click',function(){fForm(null)});var bs=document.querySelectorAll('[data-ed]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){fForm(parseInt(this.getAttribute('data-ed')))})}},0);
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3"><div class="flex justify-between items-start"><div><p class="font-bold text-gray-800">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+' • '+f.login+'</p></div><div class="flex gap-2"><button data-ed="'+f.id+'" class="text-blue-600"><i class="fas fa-pen"></i></button><button data-chatf="'+f.id+'" class="text-green-600"><i class="fas fa-comment"></i></button></div></div><div class="flex justify-between items-center mt-3 pt-3 border-t"><span class="text-xs text-gray-500">R$ '+f.sal.toFixed(2).replace('.',',')+(f.vt?' - VT':'')+'</span><span class="text-xs text-gray-400">'+f.esc[ds()].d+'</span></div></div>'}
+setTimeout(function(){document.getElementById('bNF').addEventListener('click',function(){fForm(null)});var bs=document.querySelectorAll('[data-ed]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){fForm(parseInt(this.getAttribute('data-ed')))})}var cs=document.querySelectorAll('[data-chatf]');for(var j=0;j<cs.length;j++){cs[j].addEventListener('click',function(){chat('func_'+this.getAttribute('data-chatf'))})}},0);
 return h;
 }
 
@@ -223,40 +236,84 @@ document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Regis
 setTimeout(function(){document.getElementById('bSVi').addEventListener('click',function(){var n=document.getElementById('vN').value.trim(),a=document.getElementById('vA').value.trim();if(!n||!a){toast('Preencha tudo');return}D.vis.push({id:Date.now(),nome:n,apto:a,en:ag(),st:'dentro'});sv();toast('Registrado!');ir('vi')});document.getElementById('bVVi').addEventListener('click',function(){ir('vi')})},0);
 }
 
-// ====== CHAT TIPO MESSENGER ======
+// ====== CHAT PRIVATIVO COM ESCALONAMENTO ======
 function rMsg(){
-// Zera contador ao abrir
-NAO_LIDAS={};
-var h='<div class="bg-white rounded-2xl shadow-sm p-4 mb-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-paper-plane mr-2 text-blue-500"></i>Nova Mensagem</h3><input id="mA" placeholder="Apartamento (ex: 203)" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><textarea id="mT" rows="3" placeholder="Sua mensagem..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"></textarea><button id="bSM" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Enviar</button></div>';
-h+='<div class="flex justify-between items-center mb-3"><h3 class="font-bold text-gray-800">Conversas</h3><button id="bLIMPAR" class="text-xs text-red-500"><i class="fas fa-trash mr-1"></i>Limpar tudo</button></div>';
-h+='<div class="space-y-3">';
-var aps={};for(var i=0;i<D.msgs.length;i++){var m=D.msgs[i];if(!aps[m.apto])aps[m.apto]=[];aps[m.apto].push(m)}
-var keys=Object.keys(aps);
-if(!keys.length)h+='<p class="text-sm text-gray-400">Nenhuma conversa.</p>';
-for(var i=0;i<keys.length;i++){var apto=keys[i];var msgs=aps[apto];var ult=msgs[msgs.length-1];
-h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><div class="flex justify-between items-start mb-2"><div class="flex items-center gap-2"><div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-door-open text-blue-600"></i></div><div><p class="font-bold text-gray-800">Apto '+apto+'</p><p class="text-[10px] text-gray-400">'+msgs.length+' mensagens</p></div></div><button data-del="'+apto+'" class="text-red-400 text-xs"><i class="fas fa-trash"></i></button></div><p class="text-sm text-gray-600 mb-2 line-clamp-2">'+ult.txt+'</p><div class="flex justify-between items-center"><span class="text-[10px] text-gray-400">'+ult.de+' • '+ult.hora+'</span><button data-chat="'+apto+'" class="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold"><i class="fas fa-comments mr-1"></i>Abrir</button></div></div>'}
-h+='</div>';
-setTimeout(function(){document.getElementById('bSM').addEventListener('click',function(){var a=document.getElementById('mA').value.trim(),t=document.getElementById('mT').value.trim();if(!a||!t){toast('Preencha tudo');return}D.msgs.push({id:Date.now(),apto:a,txt:t,hora:ag(),data:hj(),de:U.p==='g'?'Portaria':'Morador',lido:false});sv();toast('Enviada!');ir('msg')});document.getElementById('bLIMPAR').addEventListener('click',function(){if(confirm('Apagar TODAS as conversas?')){D.msgs=[];sv();toast('Conversas apagadas');ir('msg')}});var bs=document.querySelectorAll('[data-chat]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){chat(this.getAttribute('data-chat'))})}var ds2=document.querySelectorAll('[data-del]');for(var j=0;j<ds2.length;j++){ds2[j].addEventListener('click',function(){if(confirm('Apagar conversa com Apto '+this.getAttribute('data-del')+'?')){var ap=this.getAttribute('data-del');D.msgs=D.msgs.filter(function(m){return m.apto!==ap});sv();toast('Conversa apagada');ir('msg')}})}},0);
-return h;
+if(U.p==='g'){
+  // GESTOR: vê só conversas escaladas OU que ele iniciou
+  var h='<div class="space-y-4">';
+  
+  // Seção 1: Conversas escaladas para o gestor
+  var escaladas={};
+  for(var i=0;i<D.msgs.length;i++){
+    var m=D.msgs[i];
+    if(m.escaladaPara==='gestor' && m.apto.indexOf('func_')===-1){
+      if(!escaladas[m.apto])escaladas[m.apto]=[];
+      escaladas[m.apto].push(m);
+    }
+  }
+  
+  h+='<div class="bg-white rounded-2xl shadow-sm p-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-exclamation-triangle mr-2 text-orange-500"></i>Conversas Escaladas ('+Object.keys(escaladas).length+')</h3>';
+  var keys=Object.keys(escaladas);
+  if(!keys.length)h+='<p class="text-sm text-gray-400">Nenhuma conversa escalada.</p>';
+  for(var i=0;i<keys.length;i++){var apto=keys[i];var msgs=escaladas[apto];var ult=msgs[msgs.length-1];
+  h+='<div class="flex justify-between items-center p-3 border-b last:border-0"><div class="flex-1"><p class="font-bold text-sm">Apto '+apto+'</p><p class="text-xs text-gray-500 line-clamp-1">'+ult.txt+'</p><p class="text-[10px] text-orange-600">Escalada por: '+ult.escaladaPor+'</p></div><button data-chat="'+apto+'" class="text-xs bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-semibold">Atender</button></div>'}
+  h+='</div>';
+  
+  // Seção 2: Chat com funcionários
+  h+='<div class="bg-white rounded-2xl shadow-sm p-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-users mr-2 text-blue-500"></i>Funcionários</h3>';
+  for(var i=0;i<D.func.length;i++){var f=D.func[i];
+  h+='<div class="flex justify-between items-center p-3 border-b last:border-0"><div><p class="font-bold text-sm">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+'</p></div><button data-chat="func_'+f.id+'" class="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold">Chat</button></div>'}
+  h+='</div>';
+  
+  // Seção 3: Iniciar chat com morador
+  h+='<div class="bg-white rounded-2xl shadow-sm p-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-door-open mr-2 text-green-500"></i>Conversar com Morador</h3><input id="mA" placeholder="Apartamento (ex: 203)" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><textarea id="mT" rows="3" placeholder="Sua mensagem..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"></textarea><button id="bSM" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold">Enviar</button></div>';
+  
+  h+='</div>';
+  setTimeout(function(){
+    var bs=document.querySelectorAll('[data-chat]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){chat(this.getAttribute('data-chat'))})}
+    document.getElementById('bSM').addEventListener('click',function(){var a=document.getElementById('mA').value.trim(),t=document.getElementById('mT').value.trim();if(!a||!t){toast('Preencha tudo');return}D.msgs.push({id:Date.now(),apto:a,txt:t,hora:ag(),data:hj(),de:'Gestor',lido:false,escaladaPara:null});sv();toast('Enviada!');ir('msg')});
+  },0);
+  return h;
+}else{
+  // PORTEIRO: vê só conversas privativas (não escaladas)
+  var h='<div class="bg-white rounded-2xl shadow-sm p-4 mb-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-paper-plane mr-2 text-blue-500"></i>Nova Mensagem</h3><input id="mA" placeholder="Apartamento (ex: 203)" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><textarea id="mT" rows="3" placeholder="Sua mensagem..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"></textarea><button id="bSM" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Enviar</button></div>';
+  h+='<div class="flex justify-between items-center mb-3"><h3 class="font-bold text-gray-800">Conversas Privativas</h3><button id="bLIMPAR" class="text-xs text-red-500"><i class="fas fa-trash mr-1"></i>Limpar tudo</button></div>';
+  h+='<div class="space-y-3">';
+  var aps={};for(var i=0;i<D.msgs.length;i++){var m=D.msgs[i];if(m.apto.indexOf('func_')===-1 && m.escaladaPara!=='gestor'){if(!aps[m.apto])aps[m.apto]=[];aps[m.apto].push(m)}}
+  var keys=Object.keys(aps);
+  if(!keys.length)h+='<p class="text-sm text-gray-400">Nenhuma conversa.</p>';
+  for(var i=0;i<keys.length;i++){var apto=keys[i];var msgs=aps[apto];var ult=msgs[msgs.length-1];
+  h+='<div class="bg-white p-4 rounded-2xl shadow-sm"><div class="flex justify-between items-start mb-2"><div class="flex items-center gap-2"><div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-door-open text-blue-600"></i></div><div><p class="font-bold text-gray-800">Apto '+apto+'</p><p class="text-[10px] text-gray-400">'+msgs.length+' mensagens</p></div></div><button data-del="'+apto+'" class="text-red-400 text-xs"><i class="fas fa-trash"></i></button></div><p class="text-sm text-gray-600 mb-2 line-clamp-2">'+ult.txt+'</p><div class="flex justify-between items-center"><span class="text-[10px] text-gray-400">'+ult.de+' • '+ult.hora+'</span><button data-chat="'+apto+'" class="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold"><i class="fas fa-comments mr-1"></i>Abrir</button></div></div>'}
+  h+='</div>';
+  setTimeout(function(){document.getElementById('bSM').addEventListener('click',function(){var a=document.getElementById('mA').value.trim(),t=document.getElementById('mT').value.trim();if(!a||!t){toast('Preencha tudo');return}D.msgs.push({id:Date.now(),apto:a,txt:t,hora:ag(),data:hj(),de:'Portaria',lido:false,escaladaPara:null});sv();toast('Enviada!');ir('msg')});document.getElementById('bLIMPAR').addEventListener('click',function(){if(confirm('Apagar TODAS as conversas?')){D.msgs=[];sv();toast('Conversas apagadas');ir('msg')}});var bs=document.querySelectorAll('[data-chat]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){chat(this.getAttribute('data-chat'))})}var ds2=document.querySelectorAll('[data-del]');for(var j=0;j<ds2.length;j++){ds2[j].addEventListener('click',function(){if(confirm('Apagar conversa com Apto '+this.getAttribute('data-del')+'?')){var ap=this.getAttribute('data-del');D.msgs=D.msgs.filter(function(m){return m.apto!==ap});sv();toast('Conversa apagada');ir('msg')}})}},0);
+  return h;
+}
 }
 
 function chat(apto){
-// Marca como lidas
 for(var i=0;i<D.msgs.length;i++){if(D.msgs[i].apto===apto)D.msgs[i].lido=true}
 sv();
 var msgs=D.msgs.filter(function(m){return m.apto===apto});
-var h='<div class="flex items-center gap-2 mb-4"><button id="bVC" class="text-gray-400"><i class="fas fa-arrow-left"></i></button><div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-door-open text-blue-600"></i></div><div><h2 class="font-bold text-lg">Apto '+apto+'</h2><p class="text-[10px] text-gray-400">'+msgs.length+' mensagens</p></div></div><div id="chatArea" class="space-y-3 mb-4 max-h-96 overflow-y-auto pb-2">';
-for(var i=0;i<msgs.length;i++){var m=msgs[i];var cls=m.de===(U.p==='g'?'Portaria':'Morador')?'me':'them';h+='<div class="chat-msg '+cls+' p-3 shadow-sm"><p class="text-[10px] opacity-70 mb-1">'+m.de+' • '+m.hora+'</p><p class="text-sm">'+m.txt+'</p></div>'}
+var titulo=apto.indexOf('func_')===0?'Funcionário':'Apto '+apto;
+var isEscalada=msgs.length>0 && msgs[msgs.length-1].escaladaPara==='gestor';
+var h='<div class="flex items-center gap-2 mb-4"><button id="bVC" class="text-gray-400"><i class="fas fa-arrow-left"></i></button><div class="w-10 h-10 '+(apto.indexOf('func_')===0?'bg-green-100':'bg-blue-100')+' rounded-full flex items-center justify-center"><i class="fas '+(apto.indexOf('func_')===0?'fa-user-tie':'fa-door-open')+' '+(apto.indexOf('func_')===0?'text-green-600':'text-blue-600')+'"></i></div><div class="flex-1"><h2 class="font-bold text-lg">'+titulo+'</h2><p class="text-[10px] text-gray-400">'+msgs.length+' mensagens'+(isEscalada?' • <span class="text-orange-600 font-bold">ESCALADA</span>':'')+'</p></div>';
+if(U.p==='f' && !isEscalada && apto.indexOf('func_')===-1){
+  h+='<button id="bEsc" class="text-xs bg-orange-500 text-white px-3 py-2 rounded-lg font-bold"><i class="fas fa-arrow-up mr-1"></i>Escalar</button>';
+}
+if(U.p==='g' && isEscalada){
+  h+='<button id="bDev" class="text-xs bg-green-500 text-white px-3 py-2 rounded-lg font-bold"><i class="fas fa-undo mr-1"></i>Devolver</button>';
+}
+h+='</div><div id="chatArea" class="space-y-3 mb-4 max-h-96 overflow-y-auto pb-2">';
+for(var i=0;i<msgs.length;i++){var m=msgs[i];var cls='them';if(m.de==='Gestor')cls='gestor';else if(m.de==='Portaria')cls='me';if(m.escaladaPara==='gestor')cls+=' escalada';h+='<div class="chat-msg '+cls+' p-3 shadow-sm"><p class="text-[10px] opacity-70 mb-1">'+m.de+' • '+m.hora+'</p><p class="text-sm">'+m.txt+'</p>'+(m.escaladaPara?'<p class="text-[9px] text-orange-400 mt-1"><i class="fas fa-arrow-up"></i> Escalada por '+m.escaladaPor+'</p>':'')+'</div>'}
 h+='</div><textarea id="cT" rows="2" placeholder="Responder..." class="w-full px-4 py-3 bg-white border rounded-xl mb-3"></textarea><button id="bSC" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Enviar</button>';
 document.getElementById('c').innerHTML=h;
-setTimeout(function(){var ca=document.getElementById('chatArea');if(ca)ca.scrollTop=ca.scrollHeight;document.getElementById('bVC').addEventListener('click',function(){ir('msg')});document.getElementById('bSC').addEventListener('click',function(){var t=document.getElementById('cT').value.trim();if(!t){toast('Digite algo');return}D.msgs.push({id:Date.now(),apto:apto,txt:t,hora:ag(),data:hj(),de:U.p==='g'?'Portaria':'Morador',lido:false});sv();chat(apto)})},0);
+setTimeout(function(){var ca=document.getElementById('chatArea');if(ca)ca.scrollTop=ca.scrollHeight;document.getElementById('bVC').addEventListener('click',function(){ir('msg')});document.getElementById('bSC').addEventListener('click',function(){var t=document.getElementById('cT').value.trim();if(!t){toast('Digite algo');return}D.msgs.push({id:Date.now(),apto:apto,txt:t,hora:ag(),data:hj(),de:U.p==='g'?'Gestor':'Portaria',lido:false,escaladaPara:isEscalada?'gestor':null});sv();chat(apto)});var be=document.getElementById('bEsc');if(be)be.addEventListener('click',function(){if(confirm('Escalar conversa para o Gestor?')){for(var i=0;i<msgs.length;i++)msgs[i].escaladaPara='gestor';D.msgs.push({id:Date.now(),apto:apto,txt:'[CONVERSA ESCALADA PARA O GESTOR]',hora:ag(),data:hj(),de:'Sistema',lido:false,escaladaPara:'gestor',escaladaPor:U.n});sv();toast('Conversa escalada!');chat(apto)}});var bd=document.getElementById('bDev');if(bd)bd.addEventListener('click',function(){if(confirm('Devolver conversa ao Porteiro?')){for(var i=0;i<msgs.length;i++)msgs[i].escaladaPara=null;D.msgs.push({id:Date.now(),apto:apto,txt:'[CONVERSA DEVOLVIDA AO PORTEIRO]',hora:ag(),data:hj(),de:'Sistema',lido:false,escaladaPara:null});sv();toast('Devolvida ao porteiro!');chat(apto)}})},0);
 }
 
-// ====== INIT ======
 ld();
 document.getElementById('btnE').addEventListener('click',entrar);
 document.getElementById('btnSair').addEventListener('click',function(){U=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('u').value='';document.getElementById('s').value=''});
-document.getElementById('btnL').addEventListener('click',function(){if(confirm('Apagar todos os dados?')){localStorage.removeItem('cg5');location.reload()}});
+document.getElementById('btnL').addEventListener('click',function(){if(confirm('Apagar todos os dados?')){localStorage.removeItem('cg52');location.reload()}});
 document.getElementById('c').addEventListener('click',function(e){var a=e.target.closest('[data-bt]');if(a)btPt(a.getAttribute('data-bt'));var o=e.target.closest('#bO');if(o){sv2=!sv2;var ts=document.getElementById('ts');if(ts)ts.style.filter=sv2?'none':'blur(6px)';o.innerHTML='<i class="fas '+(sv2?'fa-eye':'fa-eye-slash')+'"></i>'}});
 document.getElementById('c').addEventListener('click',function(e){var b=e.target.closest('#bSCf');if(b)sCf()});
 </script>

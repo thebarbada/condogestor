@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CondoGestor v5.2</title>
+<title>CondoGestor v5.3</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>body{font-family:system-ui,sans-serif;background:#f1f5f9}input,select,textarea{font-size:16px}.tab.active{color:#2563eb}.chat-msg{max-width:80%}.chat-msg.me{margin-left:auto;background:#2563eb;color:white;border-radius:18px 18px 4px 18px}.chat-msg.them{background:white;border-radius:18px 18px 18px 4px}.chat-msg.gestor{background:#7c3aed;color:white;border-radius:18px 18px 4px 18px}.chat-msg.escalada{background:#fef3c7;border-left:4px solid #f59e0b}</style>
@@ -11,7 +11,7 @@
 <body>
 
 <div id="login" class="min-h-screen bg-gradient-to-b from-blue-600 to-blue-800 flex flex-col justify-center p-6">
-<div class="text-center mb-8"><div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg"><i class="fas fa-building text-blue-600 text-4xl"></i></div><h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1><p class="text-blue-100">v5.2 — Chat Privativo</p></div>
+<div class="text-center mb-8"><div class="inline-flex w-20 h-20 bg-white rounded-3xl items-center justify-center shadow-lg"><i class="fas fa-building text-blue-600 text-4xl"></i></div><h1 class="text-3xl font-bold text-white mt-4">CondoGestor</h1><p class="text-blue-100">v5.3 — Mural Editável + Comunicados</p></div>
 <div class="bg-white rounded-2xl shadow-2xl p-6 space-y-4">
 <div><label class="text-sm font-semibold text-gray-700">Usuário</label><input id="u" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
 <div><label class="text-sm font-semibold text-gray-700">Senha</label><input id="s" type="password" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mt-1"></div>
@@ -32,8 +32,8 @@
 var D,U;
 function pad(){return{cfg:{nome:'Res. Parque das Flores',apt:40,vag:6,vis:2},func:[{id:1,nome:'Carlos Silva',cpf:'123.456.789-00',cargo:'Porteiro',sal:2450,vt:true,login:'carlos',senha:'123',esc:[{d:'Dia',h:'07:00-15:00'},{d:'Noite',h:'19:00-07:00'},{d:'Folga',h:''},{d:'Dia',h:'07:00-15:00'},{d:'Noite',h:'19:00-07:00'},{d:'Folga',h:''},{d:'Folga',h:''}]}],vag:[],vis:[],oco:[],com:[],mural:[{id:1,txt:'Bem-vindos ao CondoGestor! Use o mural para avisos gerais.',autor:'Sistema',hora:'00:00',data:new Date().toLocaleDateString('pt-BR')}],pto:[],msgs:[],reservas:[]}}
 function gv(){D.vag=[];var n=1;for(var i=0;i<D.cfg.vag-D.cfg.vis;i++){D.vag.push({id:n++,num:String(i+1).padStart(2,'0'),st:'livre',inf:'Disponível',res:null})}for(var j=0;j<D.cfg.vis;j++){D.vag.push({id:n++,num:'V'+(j+1),st:'livre',inf:'Visitante',res:null})}}
-function sv(){try{localStorage.setItem('cg52',JSON.stringify(D))}catch(e){}}
-function ld(){try{var s=localStorage.getItem('cg52');D=s?JSON.parse(s):pad()}catch(e){D=pad()}if(!D.vag||!D.vag.length)gv();sv()}
+function sv(){try{localStorage.setItem('cg53',JSON.stringify(D))}catch(e){}}
+function ld(){try{var s=localStorage.getItem('cg53');D=s?JSON.parse(s):pad()}catch(e){D=pad()}if(!D.vag||!D.vag.length)gv();sv()}
 function hj(){return new Date().toLocaleDateString('pt-BR')}
 function ag(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function ds(){return new Date().getDay()}
@@ -97,24 +97,54 @@ for(var i=0;i<D.msgs.length;i++){
 return c;
 }
 
+// ====== INÍCIO COM MURAL EDITÁVEL + COMUNICADOS ======
 function rIni(){
 var h='';
+
+// MURAL
 h+='<div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg"><i class="fas fa-bullhorn mr-2"></i>Mural de Avisos</h3>';
 h+='<button id="bNM" class="text-xs bg-white text-purple-700 px-3 py-1 rounded-lg font-bold"><i class="fas fa-plus mr-1"></i>Novo</button>';
 h+='</div>';
 if(D.mural.length===0)h+='<p class="text-sm opacity-80">Nenhum aviso no mural.</p>';
 else{
-var max=3;for(var i=D.mural.length-1;i>=Math.max(0,D.mural.length-max);i--){var m=D.mural[i];
-h+='<div class="bg-white/20 backdrop-blur rounded-xl p-3 mb-2"><p class="text-sm font-semibold">'+m.txt+'</p><p class="text-xs opacity-70 mt-1">'+m.autor+' • '+m.data+' '+m.hora+'</p></div>'}
-if(D.mural.length>max)h+='<button id="bVM" class="text-xs underline opacity-80">Ver todos ('+D.mural.length+')</button>'}
+var max=5;
+for(var i=D.mural.length-1;i>=Math.max(0,D.mural.length-max);i--){
+  var m=D.mural[i];
+  h+='<div class="bg-white/20 backdrop-blur rounded-xl p-3 mb-2 relative">';
+  h+='<p class="text-sm font-semibold pr-16">'+m.txt+'</p>';
+  h+='<p class="text-xs opacity-70 mt-1">'+m.autor+' • '+m.data+' '+m.hora+'</p>';
+  if(U.p==='g'){
+    h+='<div class="absolute top-2 right-2 flex gap-1">';
+    h+='<button data-editm="'+m.id+'" class="w-7 h-7 bg-white/30 rounded-lg flex items-center justify-center hover:bg-white/50"><i class="fas fa-pen text-xs"></i></button>';
+    h+='<button data-delm="'+m.id+'" class="w-7 h-7 bg-white/30 rounded-lg flex items-center justify-center hover:bg-red-500/70"><i class="fas fa-trash text-xs"></i></button>';
+    h+='</div>';
+  }
+  h+='</div>';
+}
+if(D.mural.length>max)h+='<p class="text-xs opacity-70 mt-2">+ '+(D.mural.length-max)+' avisos anteriores</p>';
+}
 h+='</div>';
 
-h+='<h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-bell mr-2 text-yellow-500"></i>Comunicados</h3><div class="bg-white rounded-2xl shadow-sm divide-y">';
+// COMUNICADOS
+h+='<div class="flex justify-between items-center mb-3"><h3 class="font-bold text-gray-800"><i class="fas fa-bell mr-2 text-yellow-500"></i>Comunicados</h3>';
+if(U.p==='g')h+='<button id="bNC" class="text-xs bg-yellow-500 text-white px-3 py-1 rounded-lg font-bold"><i class="fas fa-plus mr-1"></i>Novo</button>';
+h+='</div><div class="bg-white rounded-2xl shadow-sm divide-y">';
 if(D.com.length===0)h+='<p class="p-4 text-sm text-gray-400">Nenhum comunicado.</p>';
-for(var i=0;i<D.com.length;i++){var c=D.com[i];h+='<div class="p-4"><p class="font-bold text-sm">'+c.tit+'</p><p class="text-xs text-gray-500 mt-1">'+c.txt+'</p>'+(c.resp?'<div class="bg-green-50 p-2 rounded-lg text-xs mt-2 text-green-800"><b>Resposta:</b> '+c.resp+'</div>':'')+'</div>'}
+for(var i=0;i<D.com.length;i++){
+  var c=D.com[i];
+  h+='<div class="p-4">';
+  h+='<div class="flex justify-between items-start mb-1"><p class="font-bold text-sm flex-1">'+c.tit+'</p>';
+  if(U.p==='g')h+='<button data-delc="'+c.id+'" class="text-red-400 text-xs ml-2"><i class="fas fa-trash"></i></button>';
+  h+='</div>';
+  h+='<p class="text-xs text-gray-500 mb-2">'+c.txt+'</p>';
+  if(c.resp)h+='<div class="bg-green-50 p-2 rounded-lg text-xs text-green-800 border-l-4 border-green-500"><b><i class="fas fa-check-circle mr-1"></i>Resposta:</b> '+c.resp+'</div>';
+  if(U.p==='g' && !c.resp)h+='<button data-respc="'+c.id+'" class="text-xs text-blue-600 font-semibold mt-2"><i class="fas fa-reply mr-1"></i>Responder</button>';
+  h+='</div>';
+}
 h+='</div>';
 
+// ESCALA DO FUNCIONÁRIO
 if(U.p==='f'){
 var f=D.func.filter(function(x){return x.id===U.id})[0];var d=ds();var e=f.esc[d];
 var dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];var eh='';
@@ -122,15 +152,62 @@ for(var i=0;i<7;i++){var co=f.esc[i].d==='Folga'?'text-green-600':(f.esc[i].d===
 var tr=e.d==='Folga'?'FOLGA HOJE 🎉':'Trabalho — '+e.h;
 h='<div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6"><p class="text-blue-100 text-sm">Olá, '+f.nome+'</p><p class="text-xl font-bold mt-2">'+tr+'</p></div><h3 class="font-bold text-gray-800 mb-3">Minha Escala</h3><div class="grid grid-cols-7 gap-1 bg-white rounded-2xl p-3 shadow-sm mb-6">'+eh+'</div>'+h;
 }
-setTimeout(function(){document.getElementById('bNM').addEventListener('click',fMural);var bv=document.getElementById('bVM');if(bv)bv.addEventListener('click',function(){ir('mural')})},0);
+
+setTimeout(function(){
+  document.getElementById('bNM').addEventListener('click',function(){fMural(null)});
+  var bnc=document.getElementById('bNC');if(bnc)bnc.addEventListener('click',fCom);
+  var eds=document.querySelectorAll('[data-editm]');for(var j=0;j<eds.length;j++){eds[j].addEventListener('click',function(){fMural(parseInt(this.getAttribute('data-editm')))})}
+  var dels=document.querySelectorAll('[data-delm]');for(var j=0;j<dels.length;j++){dels[j].addEventListener('click',function(){if(confirm('Excluir este aviso?')){var id=parseInt(this.getAttribute('data-delm'));D.mural=D.mural.filter(function(x){return x.id!==id});sv();toast('Aviso excluído');ir('ini')}})}
+  var delcs=document.querySelectorAll('[data-delc]');for(var j=0;j<delcs.length;j++){delcs[j].addEventListener('click',function(){if(confirm('Excluir comunicado?')){var id=parseInt(this.getAttribute('data-delc'));D.com=D.com.filter(function(x){return x.id!==id});sv();toast('Comunicado excluído');ir('ini')}})}
+  var resps=document.querySelectorAll('[data-respc]');for(var j=0;j<resps.length;j++){resps[j].addEventListener('click',function(){rComResp(parseInt(this.getAttribute('data-respc')))})}
+},0);
 return h;
 }
 
-function fMural(){
-document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Novo Aviso no Mural</h2><div class="space-y-3"><textarea id="mT" rows="4" placeholder="Ex: Queda de energia prevista para amanhã das 14h às 16h..." class="w-full px-4 py-3 bg-white border rounded-xl"></textarea><button id="bSM" class="w-full bg-purple-600 text-white py-4 rounded-xl font-bold">Publicar no Mural</button><button id="bVM" class="w-full text-gray-500 py-2">Cancelar</button></div>';
-setTimeout(function(){document.getElementById('bSM').addEventListener('click',function(){var t=document.getElementById('mT').value.trim();if(!t){toast('Escreva o aviso');return}D.mural.push({id:Date.now(),txt:t,autor:U.n,hora:ag(),data:hj()});sv();toast('Publicado no mural!');ir('ini')});document.getElementById('bVM').addEventListener('click',function(){ir('ini')})},0);
+// FORM DO MURAL (criar OU editar)
+function fMural(id){
+var m=id?D.mural.filter(function(x){return x.id===id})[0]:null;
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">'+(m?'Editar Aviso':'Novo Aviso no Mural')+'</h2><div class="space-y-3"><textarea id="mT" rows="5" placeholder="Ex: Queda de energia prevista para amanhã das 14h às 16h..." class="w-full px-4 py-3 bg-white border rounded-xl">'+(m?m.txt:'')+'</textarea><button id="bSM" class="w-full bg-purple-600 text-white py-4 rounded-xl font-bold">'+(m?'Salvar Alterações':'Publicar no Mural')+'</button><button id="bVM" class="w-full text-gray-500 py-2">Cancelar</button></div>';
+setTimeout(function(){
+  document.getElementById('bSM').addEventListener('click',function(){
+    var t=document.getElementById('mT').value.trim();
+    if(!t){toast('Escreva o aviso');return}
+    if(m){m.txt=t;m.editadoEm=hj()+' '+ag();m.editadoPor=U.n}
+    else{D.mural.push({id:Date.now(),txt:t,autor:U.n,hora:ag(),data:hj()})}
+    sv();toast(m?'Aviso atualizado!':'Publicado no mural!');ir('ini');
+  });
+  document.getElementById('bVM').addEventListener('click',function(){ir('ini')});
+},0);
 }
 
+// FORM DE COMUNICADO
+function fCom(){
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Novo Comunicado</h2><div class="space-y-3"><input id="cT" placeholder="Título (ex: Assembleia Ordinária)" class="w-full px-4 py-3 bg-white border rounded-xl"><textarea id="cX" rows="5" placeholder="Texto do comunicado..." class="w-full px-4 py-3 bg-white border rounded-xl"></textarea><button id="bSC" class="w-full bg-yellow-500 text-white py-4 rounded-xl font-bold">Publicar Comunicado</button><button id="bVC" class="w-full text-gray-500 py-2">Cancelar</button></div>';
+setTimeout(function(){
+  document.getElementById('bSC').addEventListener('click',function(){
+    var ti=document.getElementById('cT').value.trim(),tx=document.getElementById('cX').value.trim();
+    if(!ti||!tx){toast('Preencha título e texto');return}
+    D.com.push({id:Date.now(),tit:ti,txt:tx,data:hj(),resp:''});
+    sv();toast('Comunicado publicado!');ir('ini');
+  });
+  document.getElementById('bVC').addEventListener('click',function(){ir('ini')});
+},0);
+}
+
+// RESPOSTA DE COMUNICADO
+function rComResp(id){
+var c=D.com.filter(function(x){return x.id===id})[0];
+document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-2">Responder Comunicado</h2><p class="text-sm text-gray-500 mb-4">'+c.tit+'</p><div class="space-y-3"><textarea id="cR" rows="4" class="w-full px-4 py-3 bg-white border rounded-xl">'+(c.resp||'')+'</textarea><button id="bSR" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">Fixar Resposta</button><button id="bVR" class="w-full text-gray-500 py-2">Cancelar</button></div>';
+setTimeout(function(){
+  document.getElementById('bSR').addEventListener('click',function(){
+    c.resp=document.getElementById('cR').value.trim();
+    sv();toast('Resposta fixada!');ir('ini');
+  });
+  document.getElementById('bVR').addEventListener('click',function(){ir('ini')});
+},0);
+}
+
+// ====== EQUIPE ======
 function rEq(){
 var h='<button id="bNF" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-user-plus mr-2"></i>Cadastrar</button>';
 for(var i=0;i<D.func.length;i++){var f=D.func[i];
@@ -157,6 +234,7 @@ if(id){var f=D.func.filter(function(x){return x.id===id})[0];f.nome=n;f.cpf=c;f.
 sv();toast('Salvo!');ir('eq');
 }
 
+// ====== RH ======
 function rRh(){
 var h='<h2 class="font-bold text-lg mb-4">RH — Folha de Pagamento</h2>';
 var total=0;
@@ -170,6 +248,7 @@ h+='<div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 roun
 return h;
 }
 
+// ====== PONTO ======
 var sv2=true;
 function rPt(){
 if(U.p==='g'){
@@ -194,6 +273,7 @@ document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Corri
 setTimeout(function(){document.getElementById('bSC').addEventListener('click',function(){p.en=document.getElementById('cE').value;p.as=document.getElementById('cA').value;p.av=document.getElementById('cV').value;p.sa=document.getElementById('cS').value;if(!D.pto.filter(function(x){return x.fid===id&&x.d===hj()}).length)D.pto.push(p);sv();toast('Corrigido!');ir('pt')});document.getElementById('bVC').addEventListener('click',function(){ir('pt')})},0);
 }
 
+// ====== CONFIG ======
 function rCf(){
 var c=D.cfg;
 return '<div class="bg-white p-5 rounded-2xl shadow-sm mb-4"><p class="font-bold text-gray-800 mb-3 text-sm">Identidade</p><input id="cN" value="'+c.nome+'" placeholder="Nome" class="w-full px-4 py-3 bg-gray-50 border rounded-xl"></div><div class="bg-white p-5 rounded-2xl shadow-sm mb-4"><p class="font-bold text-gray-800 mb-3 text-sm">Estrutura</p><label class="text-xs text-gray-500">Apartamentos</label><input id="cA" type="number" value="'+c.apt+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><label class="text-xs text-gray-500">Total de Vagas</label><input id="cV" type="number" value="'+c.vag+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><label class="text-xs text-gray-500">Vagas de Visita</label><input id="cVi" type="number" value="'+c.vis+'" class="w-full px-4 py-3 bg-gray-50 border rounded-xl"></div><button id="bSCf" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold">Salvar</button>';
@@ -203,6 +283,7 @@ function sCf(){
 D.cfg.nome=document.getElementById('cN').value;D.cfg.apt=parseInt(document.getElementById('cA').value)||0;D.cfg.vag=parseInt(document.getElementById('cV').value)||0;D.cfg.vis=parseInt(document.getElementById('cVi').value)||0;gv();sv();document.getElementById('sub').textContent=D.cfg.nome;toast('Salvo!');ir('ini');
 }
 
+// ====== VAGAS ======
 function rVg(){
 var h='<div class="flex gap-2 mb-4 overflow-x-auto pb-2"><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span><span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span></div><div class="grid grid-cols-3 gap-3">';
 for(var i=0;i<D.vag.length;i++){var v=D.vag[i];var co=v.st==='livre'?'bg-green-500':(v.st==='morador'?'bg-blue-500':'bg-yellow-500');h+='<button data-vg="'+v.id+'" class="bg-white p-4 rounded-2xl shadow-sm text-center relative overflow-hidden"><div class="absolute top-0 left-0 right-0 h-1 '+co+'"></div><p class="text-2xl font-bold mt-1">'+v.num+'</p><p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold">'+v.st+'</p>'+(v.res?'<p class="text-[9px] text-blue-600 mt-1">'+v.res+'</p>':'')+'</button>'}
@@ -222,6 +303,7 @@ document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Reser
 setTimeout(function(){var sel=document.getElementById('rV');for(var i=0;i<D.vag.length;i++){var v=D.vag[i];if(v.st==='livre'){var o=document.createElement('option');o.value=v.id;o.textContent='Vaga '+v.num;sel.appendChild(o)}}document.getElementById('bSR').addEventListener('click',function(){var vid=parseInt(sel.value),apto=document.getElementById('rA').value,data=document.getElementById('rD').value,h1=document.getElementById('rH1').value,h2=document.getElementById('rH2').value;if(!apto||!data||!h1||!h2){toast('Preencha tudo');return}var v=D.vag.filter(function(x){return x.id===vid})[0];v.st='visitante';v.res='Apto '+apto+' • '+data+' '+h1+'-'+h2;sv();toast('Reservada!');ir('vg')});document.getElementById('bVR').addEventListener('click',function(){ir('vg')})},0);
 }
 
+// ====== VISITANTES ======
 function rVi(){
 var de=D.vis.filter(function(v){return v.st==='dentro'});
 var h='<button id="bNV" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-6"><i class="fas fa-plus mr-2"></i>Registrar Visita</button><h3 class="font-bold text-gray-800 mb-3">No local ('+de.length+')</h3>';
@@ -236,38 +318,23 @@ document.getElementById('c').innerHTML='<h2 class="font-bold text-lg mb-4">Regis
 setTimeout(function(){document.getElementById('bSVi').addEventListener('click',function(){var n=document.getElementById('vN').value.trim(),a=document.getElementById('vA').value.trim();if(!n||!a){toast('Preencha tudo');return}D.vis.push({id:Date.now(),nome:n,apto:a,en:ag(),st:'dentro'});sv();toast('Registrado!');ir('vi')});document.getElementById('bVVi').addEventListener('click',function(){ir('vi')})},0);
 }
 
-// ====== CHAT PRIVATIVO COM ESCALONAMENTO ======
+// ====== CHAT PRIVATIVO ======
 function rMsg(){
 if(U.p==='g'){
-  // GESTOR: vê só conversas escaladas OU que ele iniciou
   var h='<div class="space-y-4">';
-  
-  // Seção 1: Conversas escaladas para o gestor
   var escaladas={};
-  for(var i=0;i<D.msgs.length;i++){
-    var m=D.msgs[i];
-    if(m.escaladaPara==='gestor' && m.apto.indexOf('func_')===-1){
-      if(!escaladas[m.apto])escaladas[m.apto]=[];
-      escaladas[m.apto].push(m);
-    }
-  }
-  
+  for(var i=0;i<D.msgs.length;i++){var m=D.msgs[i];if(m.escaladaPara==='gestor' && m.apto.indexOf('func_')===-1){if(!escaladas[m.apto])escaladas[m.apto]=[];escaladas[m.apto].push(m)}}
   h+='<div class="bg-white rounded-2xl shadow-sm p-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-exclamation-triangle mr-2 text-orange-500"></i>Conversas Escaladas ('+Object.keys(escaladas).length+')</h3>';
   var keys=Object.keys(escaladas);
   if(!keys.length)h+='<p class="text-sm text-gray-400">Nenhuma conversa escalada.</p>';
   for(var i=0;i<keys.length;i++){var apto=keys[i];var msgs=escaladas[apto];var ult=msgs[msgs.length-1];
   h+='<div class="flex justify-between items-center p-3 border-b last:border-0"><div class="flex-1"><p class="font-bold text-sm">Apto '+apto+'</p><p class="text-xs text-gray-500 line-clamp-1">'+ult.txt+'</p><p class="text-[10px] text-orange-600">Escalada por: '+ult.escaladaPor+'</p></div><button data-chat="'+apto+'" class="text-xs bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-semibold">Atender</button></div>'}
   h+='</div>';
-  
-  // Seção 2: Chat com funcionários
   h+='<div class="bg-white rounded-2xl shadow-sm p-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-users mr-2 text-blue-500"></i>Funcionários</h3>';
   for(var i=0;i<D.func.length;i++){var f=D.func[i];
   h+='<div class="flex justify-between items-center p-3 border-b last:border-0"><div><p class="font-bold text-sm">'+f.nome+'</p><p class="text-xs text-gray-500">'+f.cargo+'</p></div><button data-chat="func_'+f.id+'" class="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-semibold">Chat</button></div>'}
   h+='</div>';
-  
-  // Seção 3: Iniciar chat com morador
   h+='<div class="bg-white rounded-2xl shadow-sm p-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-door-open mr-2 text-green-500"></i>Conversar com Morador</h3><input id="mA" placeholder="Apartamento (ex: 203)" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><textarea id="mT" rows="3" placeholder="Sua mensagem..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"></textarea><button id="bSM" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold">Enviar</button></div>';
-  
   h+='</div>';
   setTimeout(function(){
     var bs=document.querySelectorAll('[data-chat]');for(var j=0;j<bs.length;j++){bs[j].addEventListener('click',function(){chat(this.getAttribute('data-chat'))})}
@@ -275,7 +342,6 @@ if(U.p==='g'){
   },0);
   return h;
 }else{
-  // PORTEIRO: vê só conversas privativas (não escaladas)
   var h='<div class="bg-white rounded-2xl shadow-sm p-4 mb-4"><h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-paper-plane mr-2 text-blue-500"></i>Nova Mensagem</h3><input id="mA" placeholder="Apartamento (ex: 203)" class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"><textarea id="mT" rows="3" placeholder="Sua mensagem..." class="w-full px-4 py-3 bg-gray-50 border rounded-xl mb-3"></textarea><button id="bSM" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Enviar</button></div>';
   h+='<div class="flex justify-between items-center mb-3"><h3 class="font-bold text-gray-800">Conversas Privativas</h3><button id="bLIMPAR" class="text-xs text-red-500"><i class="fas fa-trash mr-1"></i>Limpar tudo</button></div>';
   h+='<div class="space-y-3">';
@@ -297,12 +363,8 @@ var msgs=D.msgs.filter(function(m){return m.apto===apto});
 var titulo=apto.indexOf('func_')===0?'Funcionário':'Apto '+apto;
 var isEscalada=msgs.length>0 && msgs[msgs.length-1].escaladaPara==='gestor';
 var h='<div class="flex items-center gap-2 mb-4"><button id="bVC" class="text-gray-400"><i class="fas fa-arrow-left"></i></button><div class="w-10 h-10 '+(apto.indexOf('func_')===0?'bg-green-100':'bg-blue-100')+' rounded-full flex items-center justify-center"><i class="fas '+(apto.indexOf('func_')===0?'fa-user-tie':'fa-door-open')+' '+(apto.indexOf('func_')===0?'text-green-600':'text-blue-600')+'"></i></div><div class="flex-1"><h2 class="font-bold text-lg">'+titulo+'</h2><p class="text-[10px] text-gray-400">'+msgs.length+' mensagens'+(isEscalada?' • <span class="text-orange-600 font-bold">ESCALADA</span>':'')+'</p></div>';
-if(U.p==='f' && !isEscalada && apto.indexOf('func_')===-1){
-  h+='<button id="bEsc" class="text-xs bg-orange-500 text-white px-3 py-2 rounded-lg font-bold"><i class="fas fa-arrow-up mr-1"></i>Escalar</button>';
-}
-if(U.p==='g' && isEscalada){
-  h+='<button id="bDev" class="text-xs bg-green-500 text-white px-3 py-2 rounded-lg font-bold"><i class="fas fa-undo mr-1"></i>Devolver</button>';
-}
+if(U.p==='f' && !isEscalada && apto.indexOf('func_')===-1){h+='<button id="bEsc" class="text-xs bg-orange-500 text-white px-3 py-2 rounded-lg font-bold"><i class="fas fa-arrow-up mr-1"></i>Escalar</button>'}
+if(U.p==='g' && isEscalada){h+='<button id="bDev" class="text-xs bg-green-500 text-white px-3 py-2 rounded-lg font-bold"><i class="fas fa-undo mr-1"></i>Devolver</button>'}
 h+='</div><div id="chatArea" class="space-y-3 mb-4 max-h-96 overflow-y-auto pb-2">';
 for(var i=0;i<msgs.length;i++){var m=msgs[i];var cls='them';if(m.de==='Gestor')cls='gestor';else if(m.de==='Portaria')cls='me';if(m.escaladaPara==='gestor')cls+=' escalada';h+='<div class="chat-msg '+cls+' p-3 shadow-sm"><p class="text-[10px] opacity-70 mb-1">'+m.de+' • '+m.hora+'</p><p class="text-sm">'+m.txt+'</p>'+(m.escaladaPara?'<p class="text-[9px] text-orange-400 mt-1"><i class="fas fa-arrow-up"></i> Escalada por '+m.escaladaPor+'</p>':'')+'</div>'}
 h+='</div><textarea id="cT" rows="2" placeholder="Responder..." class="w-full px-4 py-3 bg-white border rounded-xl mb-3"></textarea><button id="bSC" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Enviar</button>';
@@ -310,10 +372,11 @@ document.getElementById('c').innerHTML=h;
 setTimeout(function(){var ca=document.getElementById('chatArea');if(ca)ca.scrollTop=ca.scrollHeight;document.getElementById('bVC').addEventListener('click',function(){ir('msg')});document.getElementById('bSC').addEventListener('click',function(){var t=document.getElementById('cT').value.trim();if(!t){toast('Digite algo');return}D.msgs.push({id:Date.now(),apto:apto,txt:t,hora:ag(),data:hj(),de:U.p==='g'?'Gestor':'Portaria',lido:false,escaladaPara:isEscalada?'gestor':null});sv();chat(apto)});var be=document.getElementById('bEsc');if(be)be.addEventListener('click',function(){if(confirm('Escalar conversa para o Gestor?')){for(var i=0;i<msgs.length;i++)msgs[i].escaladaPara='gestor';D.msgs.push({id:Date.now(),apto:apto,txt:'[CONVERSA ESCALADA PARA O GESTOR]',hora:ag(),data:hj(),de:'Sistema',lido:false,escaladaPara:'gestor',escaladaPor:U.n});sv();toast('Conversa escalada!');chat(apto)}});var bd=document.getElementById('bDev');if(bd)bd.addEventListener('click',function(){if(confirm('Devolver conversa ao Porteiro?')){for(var i=0;i<msgs.length;i++)msgs[i].escaladaPara=null;D.msgs.push({id:Date.now(),apto:apto,txt:'[CONVERSA DEVOLVIDA AO PORTEIRO]',hora:ag(),data:hj(),de:'Sistema',lido:false,escaladaPara:null});sv();toast('Devolvida ao porteiro!');chat(apto)}})},0);
 }
 
+// ====== INIT ======
 ld();
 document.getElementById('btnE').addEventListener('click',entrar);
 document.getElementById('btnSair').addEventListener('click',function(){U=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('u').value='';document.getElementById('s').value=''});
-document.getElementById('btnL').addEventListener('click',function(){if(confirm('Apagar todos os dados?')){localStorage.removeItem('cg52');location.reload()}});
+document.getElementById('btnL').addEventListener('click',function(){if(confirm('Apagar todos os dados?')){localStorage.removeItem('cg53');location.reload()}});
 document.getElementById('c').addEventListener('click',function(e){var a=e.target.closest('[data-bt]');if(a)btPt(a.getAttribute('data-bt'));var o=e.target.closest('#bO');if(o){sv2=!sv2;var ts=document.getElementById('ts');if(ts)ts.style.filter=sv2?'none':'blur(6px)';o.innerHTML='<i class="fas '+(sv2?'fa-eye':'fa-eye-slash')+'"></i>'}});
 document.getElementById('c').addEventListener('click',function(e){var b=e.target.closest('#bSCf');if(b)sCf()});
 </script>

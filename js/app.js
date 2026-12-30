@@ -62,6 +62,15 @@ else c.innerHTML=rVg();
 else if(a==="vi")c.innerHTML=rVi();
 else if(a==="msg")c.innerHTML=rMsg();
 else if(a==="rs")c.innerHTML=rReservas();
+// Anexa eventos após renderizar
+setTimeout(function(){
+if(a==="rh"&&U.p==="f"){
+var bImp=document.getElementById("bImp");
+if(bImp)bImp.addEventListener("click",function(){window.print()});
+var bVol=document.getElementById("bVol");
+if(bVol)bVol.addEventListener("click",function(){ir("ini")});
+}
+},0);
 }
 
 function contNaoLidas(){
@@ -152,8 +161,8 @@ h+='</div></div>';
 h+="</div>";
 }
 
-// 5. Minhas solicitações (para morador)
-var solicitacoesMorador=D.solicitacoes?D.solicitacoes.filter(function(s){return s.apto===U.apto}):[];
+// 5. Minhas solicitações (para morador) - APENAS solicitações do morador
+var solicitacoesMorador=D.solicitacoes?D.solicitacoes.filter(function(s){return s.apto===U.apto&&s.criadoPor==="Morador"}):[];
 if(U.p==="m"&&solicitacoesMorador.length){
 h+='<div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-clock mr-2"></i>Minhas Solicitacoes</h3>';
@@ -345,7 +354,7 @@ var tipo=document.getElementById("sTipo").value;
 var desc=document.getElementById("sDesc").value.trim();
 if(!desc){toast("Descreva o problema");return}
 if(!D.solicitacoes)D.solicitacoes=[];
-D.solicitacoes.push({id:Date.now(),tipo:tipo,desc:desc,apto:U.apto,nome:U.n,status:"pendente",data:hj(),hora:ag()});
+D.solicitacoes.push({id:Date.now(),tipo:tipo,desc:desc,apto:U.apto,nome:U.n,status:"pendente",data:hj(),hora:ag(),criadoPor:"Morador"});
 sv();toast("Solicitacao enviada a portaria!");ir("ini");
 });
 document.getElementById("bVoltSol").addEventListener("click",function(){ir("ini")});

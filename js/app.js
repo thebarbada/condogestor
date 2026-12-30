@@ -5,10 +5,13 @@ if(U.p==="g"){
 a=[["ini","fa-home","Inicio"],["eq","fa-users","Equipe"],
 ["rh","fa-money-bill","RH"],["ch","fa-ticket","Chamados"],
 ["msg","fa-comments","Chat"],["cf","fa-cog","Config"]];
-}else{
+}else if(U.p==="f"){
 a=[["ini","fa-home","Inicio"],["vg","fa-car","Vagas"],
 ["rs","fa-calendar","Reservas"],["pt","fa-fingerprint","Ponto"],
 ["msg","fa-comments","Chat"],["ch","fa-ticket","Cham."]];
+}else{
+a=[["ini","fa-home","Inicio"],["vg","fa-car","Vagas"],
+["rs","fa-calendar","Reservas"],["msg","fa-comments","Chat"]];
 }
 var h="";
 for(var i=0;i<a.length;i++){
@@ -48,7 +51,10 @@ else if(a==="rh")c.innerHTML=rRh();
 else if(a==="ch")c.innerHTML=rCh();
 else if(a==="pt")c.innerHTML=rPt();
 else if(a==="cf")c.innerHTML=rCf();
-else if(a==="vg")c.innerHTML=rVg();
+else if(a==="vg"){
+if(U.p==="m")c.innerHTML=rVgMorador();
+else c.innerHTML=rVg();
+}
 else if(a==="vi")c.innerHTML=rVi();
 else if(a==="msg")c.innerHTML=rMsg();
 else if(a==="rs")c.innerHTML=rReservas();
@@ -95,6 +101,25 @@ h+="</div>";
 }
 h+="</div>";
 }
+var solicitacoes=D.solicitacoes?D.solicitacoes.filter(function(s){return s.status==="pendente"}):[];
+if(U.p==="g"||U.p==="f"){
+if(solicitacoes.length){
+h+='<div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
+h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-inbox mr-2"></i>Solicitacoes Pendentes ('+solicitacoes.length+')</h3>';
+for(var i=0;i<solicitacoes.length;i++){
+var s=solicitacoes[i];
+h+='<div class="bg-white/20 rounded-xl p-3 mb-2">';
+h+='<p class="text-sm font-bold">Apto '+s.apto+' - '+s.tipo+'</p>';
+h+='<p class="text-xs opacity-90 mt-1">'+s.desc+'</p>';
+h+='<p class="text-xs opacity-75 mt-1">'+s.data+" "+s.hora+'</p>';
+h+='<div class="flex gap-2 mt-2">';
+h+='<button data-aprovar="'+s.id+'" class="bg-white text-orange-700 px-3 py-1 rounded-lg text-xs font-bold">Aprovar</button>';
+h+='<button data-recusar="'+s.id+'" class="bg-white/50 text-white px-3 py-1 rounded-lg text-xs font-bold">Recusar</button>';
+h+='</div></div>';
+}
+h+="</div>";
+}
+}
 h+='<div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<div class="flex justify-between items-center mb-3">';
 h+='<h3 class="font-bold text-lg"><i class="fas fa-bullhorn mr-2"></i>Mural de Avisos</h3>';
@@ -131,7 +156,7 @@ h+='<div class="bg-gradient-to-r from-teal-500 to-cyan-500 rounded-3xl p-5 text-
 h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-robot mr-2"></i>Como posso ajudar?</h3>';
 h+='<div class="grid grid-cols-2 gap-3">';
 h+='<button data-bot="rs" class="bg-white/20 rounded-xl p-3 text-center"><i class="fas fa-calendar-alt text-2xl mb-1"></i><p class="text-xs font-semibold">Reservar Area</p></button>';
-h+='<button data-bot="ch" class="bg-white/20 rounded-xl p-3 text-center"><i class="fas fa-ticket-alt text-2xl mb-1"></i><p class="text-xs font-semibold">Abrir Chamado</p></button>';
+h+='<button data-bot="ch" class="bg-white/20 rounded-xl p-3 text-center"><i class="fas fa-ticket-alt text-2xl mb-1"></i><p class="text-xs font-semibold">Solicitar Chamado</p></button>';
 h+='<button data-bot="msg" class="bg-white/20 rounded-xl p-3 text-center"><i class="fas fa-envelope text-2xl mb-1"></i><p class="text-xs font-semibold">Mensagem</p></button>';
 h+='<button data-bot="chat" class="bg-white/20 rounded-xl p-3 text-center"><i class="fas fa-comments text-2xl mb-1"></i><p class="text-xs font-semibold">Falar c/ Portaria</p></button>';
 h+="</div></div>";
@@ -168,16 +193,53 @@ var dels=document.querySelectorAll("[data-delm]");
 for(var j=0;j<dels.length;j++){dels[j].addEventListener("click",function(){
 if(confirm("Excluir?")){var id=parseInt(this.getAttribute("data-delm"));D.mural=D.mural.filter(function(x){return x.id!==id});sv();toast("Excluido");ir("ini")}
 })}
+var aprovs=document.querySelectorAll("[data-aprovar]");
+for(var j=0;j<aprovs.length;j++){aprovs[j].addEventListener("click",function(){
+var id=parseInt(this.getAttribute("data-aprovar"));
+var s=D.solicitacoes.filter(function(x){return x.id===id})[0];
+if(s){s.status="aprovada";sv();toast("Aprovada! A portaria entrara em contato.");ir("ini")}
+})}
+var recuss=document.querySelectorAll("[data-recusar]");
+for(var j=0;j<recuss.length;j++){recuss[j].addEventListener("click",function(){
+var id=parseInt(this.getAttribute("data-recusar"));
+var s=D.solicitacoes.filter(function(x){return x.id===id})[0];
+if(s){s.status="recusada";sv();toast("Recusada.");ir("ini")}
+})}
 var bots=document.querySelectorAll("[data-bot]");
 for(var j=0;j<bots.length;j++){bots[j].addEventListener("click",function(){
 var op=this.getAttribute("data-bot");
 if(op==="rs")ir("rs");
-else if(op==="ch")ir("ch");
+else if(op==="ch")fSolicitarChamado();
 else if(op==="msg")fMsgPortaria();
 else if(op==="chat")ir("msg");
 })}
 },0);
 return h;
+}
+
+function fSolicitarChamado(){
+document.getElementById("c").innerHTML=
+'<h2 class="font-bold text-lg mb-4">Solicitar Abertura de Chamado</h2>'+
+'<p class="text-sm text-gray-500 mb-4">Sua solicitacao sera enviada a portaria, que abrira o chamado oficial.</p>'+
+'<div class="space-y-3">'+
+'<select id="sTipo" class="w-full px-4 py-3 bg-white border rounded-xl">'+
+"<option>Queda de Energia</option><option>Queda de Agua</option><option>Elevador com problema</option><option>Portao/Interfone</option><option>Vazamento</option><option>Outro</option>"+
+"</select>"+
+'<textarea id="sDesc" rows="4" placeholder="Descreva o problema..." class="w-full px-4 py-3 bg-white border rounded-xl"></textarea>'+
+'<button id="bEnvSol" class="w-full bg-teal-600 text-white py-4 rounded-xl font-bold">Enviar Solicitacao</button>'+
+'<button id="bVoltSol" class="w-full text-gray-500 py-2">Cancelar</button>'+
+"</div>";
+setTimeout(function(){
+document.getElementById("bEnvSol").addEventListener("click",function(){
+var tipo=document.getElementById("sTipo").value;
+var desc=document.getElementById("sDesc").value.trim();
+if(!desc){toast("Descreva o problema");return}
+if(!D.solicitacoes)D.solicitacoes=[];
+D.solicitacoes.push({id:Date.now(),tipo:tipo,desc:desc,apto:U.apto,nome:U.n,status:"pendente",data:hj(),hora:ag()});
+sv();toast("Solicitacao enviada a portaria!");ir("ini");
+});
+document.getElementById("bVoltSol").addEventListener("click",function(){ir("ini")});
+},0);
 }
 
 function rIniComunicados(){

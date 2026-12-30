@@ -54,9 +54,14 @@ if(v.res)h+='<p class="text-[9px] text-blue-600 mt-1">'+v.res+"</p>";
 h+="</button>";
 }
 h+="</div>";
+if(U.p==="f"){
+h+='<button id="bRenomearVaga" class="w-full bg-purple-600 text-white py-4 rounded-2xl font-bold mt-6"><i class="fas fa-pen mr-2"></i>Renomear Vagas</button>';
+}
 setTimeout(function(){
 var bs=document.querySelectorAll("[data-vg]");
 for(var j=0;j<bs.length;j++){bs[j].addEventListener("click",function(){dVg(parseInt(this.getAttribute("data-vg")))})}
+var bRen=document.getElementById("bRenomearVaga");
+if(bRen)bRen.addEventListener("click",function(){ir("cf")});
 },0);
 return h;
 }
@@ -131,16 +136,26 @@ document.getElementById("c").innerHTML=
 '<input id="rData" type="date" min="'+hoje+'" class="w-full px-3 py-2 bg-white border rounded-lg">'+
 '</div>'+
 '<div class="grid grid-cols-2 gap-3">'+
-'<div class="bg-blue-50 p-3 rounded-xl"><label class="text-xs font-semibold text-blue-800 block mb-1">Inicio</label>'+
-'<input id="rHoraI" type="time" class="w-full px-3 py-2 bg-white border rounded-lg"></div>'+
-'<div class="bg-blue-50 p-3 rounded-xl"><label class="text-xs font-semibold text-blue-800 block mb-1">Fim</label>'+
-'<input id="rHoraF" type="time" class="w-full px-3 py-2 bg-white border rounded-lg"></div>'+
+'<div class="bg-blue-50 p-3 rounded-xl"><label class="text-xs font-semibold text-blue-800 block mb-1">Inicio (HH:MM)</label>'+
+'<input id="rHoraI" type="text" placeholder="14:00" maxlength="5" class="w-full px-3 py-2 bg-white border rounded-lg"></div>'+
+'<div class="bg-blue-50 p-3 rounded-xl"><label class="text-xs font-semibold text-blue-800 block mb-1">Fim (HH:MM)</label>'+
+'<input id="rHoraF" type="text" placeholder="18:00" maxlength="5" class="w-full px-3 py-2 bg-white border rounded-lg"></div>'+
 "</div>"+
 '<input id="rObs" placeholder="Observacoes (opcional)" class="w-full px-4 py-3 bg-white border rounded-xl">'+
 '<button id="bSRes" class="w-full bg-pink-600 text-white py-4 rounded-xl font-bold">Solicitar</button>'+
 '<button id="bVRes" class="w-full text-gray-500 py-2">Voltar</button>'+
 "</div>";
 setTimeout(function(){
+document.getElementById("rHoraI").addEventListener("input",function(){
+var v=this.value.replace(/[^0-9]/g,"");
+if(v.length>=2)v=v.slice(0,2)+":"+v.slice(2,4);
+this.value=v;
+});
+document.getElementById("rHoraF").addEventListener("input",function(){
+var v=this.value.replace(/[^0-9]/g,"");
+if(v.length>=2)v=v.slice(0,2)+":"+v.slice(2,4);
+this.value=v;
+});
 document.getElementById("bSRes").addEventListener("click",function(){
 var area=document.getElementById("rArea").value;
 var data=document.getElementById("rData").value;
@@ -148,6 +163,7 @@ var hi=document.getElementById("rHoraI").value;
 var hf=document.getElementById("rHoraF").value;
 var obs=document.getElementById("rObs").value;
 if(!data||!hi||!hf){toast("Preencha data e horarios");return}
+if(!/^\d{2}:\d{2}$/.test(hi)||!/^\d{2}:\d{2}$/.test(hf)){toast("Horario deve ser HH:MM");return}
 var conflito=D.reservas.filter(function(r){return r.area===area&&r.data===data&&((hi>=r.horaI&&hi<r.horaF)||(hf>r.horaI&&hf<=r.horaF))});
 if(conflito.length){toast("Conflito de horario!");return}
 D.reservas.push({id:Date.now(),area:area,data:data,hora:hi+"-"+hf,horaI:hi,horaF:hf,apto:U.apto||"000",nome:U.n||"Morador",obs:obs,status:"pendente"});

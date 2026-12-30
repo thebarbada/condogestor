@@ -8,7 +8,8 @@ a=[["ini","fa-home","Inicio"],["eq","fa-users","Equipe"],
 }else if(U.p==="f"){
 a=[["ini","fa-home","Inicio"],["vg","fa-car","Vagas"],
 ["rs","fa-calendar","Reservas"],["pt","fa-fingerprint","Ponto"],
-["msg","fa-comments","Chat"],["ch","fa-ticket","Cham."]];
+["rh","fa-file-invoice","Meu CC"],["msg","fa-comments","Chat"],
+["ch","fa-ticket","Cham."]];
 }else{
 a=[["ini","fa-home","Inicio"],["vg","fa-car","Vagas"],
 ["rs","fa-calendar","Reservas"],["msg","fa-comments","Chat"]];
@@ -47,7 +48,10 @@ document.getElementById("tit").textContent=ts[a]||"Inicio";
 var c=document.getElementById("c");
 if(a==="ini")c.innerHTML=rIni();
 else if(a==="eq")c.innerHTML=rEq();
-else if(a==="rh")c.innerHTML=rRh();
+else if(a==="rh"){
+if(U.p==="f")c.innerHTML=rMeuCC();
+else c.innerHTML=rRh();
+}
 else if(a==="ch")c.innerHTML=rCh();
 else if(a==="pt")c.innerHTML=rPt();
 else if(a==="cf")c.innerHTML=rCf();
@@ -75,7 +79,7 @@ return c;
 
 function rIni(){
 var h="";
-var resF=D.reservas.filter(function(r){return r.data>=hj()}).sort(function(a,b){return a.data.localeCompare(b.data)});
+var resF=D.reservas.filter(function(r){return r.data>=hj()&&r.status==="aprovada"}).sort(function(a,b){return a.data.localeCompare(b.data)});
 if(resF.length){
 h+='<div class="bg-gradient-to-r from-pink-500 to-rose-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-calendar-alt mr-2"></i>Proximas Reservas</h3>';
@@ -119,16 +123,18 @@ h+='</div></div>';
 }
 h+="</div>";
 }
-var solicitacoesMorador=D.solicitacoes?D.solicitacoes.filter(function(s){return s.apto===U.apto&&s.status==="pendente"}):[];
+var solicitacoesMorador=D.solicitacoes?D.solicitacoes.filter(function(s){return s.apto===U.apto}):[];
 if(U.p==="m"&&solicitacoesMorador.length){
 h+='<div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
-h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-clock mr-2"></i>Suas Solicitacoes Pendentes</h3>';
+h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-clock mr-2"></i>Minhas Solicitacoes</h3>';
 for(var i=0;i<solicitacoesMorador.length;i++){
 var s=solicitacoesMorador[i];
+var stCor=s.status==="aprovada"?"bg-green-600":(s.status==="recusada"?"bg-red-600":"bg-yellow-600");
+var stTxt=s.status==="aprovada"?"APROVADA":(s.status==="recusada"?"RECUSADA":"AGUARDANDO");
 h+='<div class="bg-white/20 rounded-xl p-3 mb-2">';
-h+='<p class="text-sm font-bold">'+s.tipo+'</p>';
+h+='<p class="text-sm font-bold">'+s.tipo+' <span class="text-[10px] px-2 py-1 rounded-full '+stCor+' ml-2">'+stTxt+'</span></p>';
 h+='<p class="text-xs opacity-90 mt-1">'+s.desc+'</p>';
-h+='<p class="text-xs opacity-75 mt-1">Aguardando portaria...</p>';
+if(s.justificativa)h+='<p class="text-xs opacity-90 mt-1"><b>Resposta:</b> '+s.justificativa+'</p>';
 h+="</div>";
 }
 h+="</div>";
@@ -191,12 +197,11 @@ eh+='<p class="text-[10px] font-bold '+co+'">'+ro+"</p>";
 eh+='<p class="text-[9px] text-gray-400">'+(f.esc[i].h||"")+"</p></div>";
 }
 var tr=e.d==="Folga"?"FOLGA HOJE":"Trabalho - "+e.h;
-h='<div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6">';
+h+='<div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6">';
 h+='<p class="text-blue-100 text-sm">Ola, '+f.nome+"</p>";
 h+='<p class="text-xl font-bold mt-2">'+tr+"</p></div>";
 h+='<h3 class="font-bold text-gray-800 mb-3">Minha Escala</h3>';
 h+='<div class="grid grid-cols-7 gap-1 bg-white rounded-2xl p-3 shadow-sm mb-6">'+eh+"</div>";
-h+=rIniComunicados();
 }
 setTimeout(function(){
 var bNM=document.getElementById("bNM");
@@ -213,15 +218,24 @@ var aprovs=document.querySelectorAll("[data-aprovar]");
 for(var j=0;j<aprovs.length;j++){aprovs[j].addEventListener("click",function(){
 var id=parseInt(this.getAttribute("data-aprovar"));
 var s=D.solicitacoes.filter(function(x){return x.id===id})[0];
-if(s){s.status="aprovada";var proto="CH-"+("00"+(D.chamados.length+1)).slice(-3);
+if(s){
+var justificativa=prompt("Justificativa da aprovacao (opcional):")||"";
+s.status="aprovada";s.justificativa=justificativa;
+var proto="CH-"+("00"+(D.chamados.length+1)).slice(-3);
 D.chamados.push({id:Date.now(),proto:proto,tipo:s.tipo,desc:s.desc+" (Solicitado por Apto "+s.apto+")",contato:"-",protocoloComp:"",previsao:"",status:"aberto",criadoPor:"Portaria",criadoEm:hj()+" "+ag(),resolucao:"",resolvidoEm:""});
-sv();toast("Aprovada! Chamado "+proto+" aberto.");ir("ini")}
+sv();toast("Aprovada! Chamado "+proto+" aberto.");ir("ini");
+}
 })}
 var recuss=document.querySelectorAll("[data-recusar]");
 for(var j=0;j<recuss.length;j++){recuss[j].addEventListener("click",function(){
 var id=parseInt(this.getAttribute("data-recusar"));
 var s=D.solicitacoes.filter(function(x){return x.id===id})[0];
-if(s){s.status="recusada";sv();toast("Recusada.");ir("ini")}
+if(s){
+var justificativa=prompt("Justificativa da recusa (obrigatoria):");
+if(!justificativa){toast("Informe a justificativa");return}
+s.status="recusada";s.justificativa=justificativa;
+sv();toast("Recusada.");ir("ini");
+}
 })}
 var bots=document.querySelectorAll("[data-bot]");
 for(var j=0;j<bots.length;j++){bots[j].addEventListener("click",function(){
@@ -236,6 +250,65 @@ sv();toast("Mensagem enviada a portaria!");ir("msg");
 })}
 },0);
 return h;
+}
+
+function rMeuCC(){
+var f=D.func.filter(function(x){return x.id===U.id})[0];
+if(!f)return '<p class="text-center text-gray-500 py-10">Perfil nao encontrado.</p>';
+var hm=horasMes(f.id);
+var diasTrab=0;
+for(var i=0;i<7;i++)if(f.esc[i].d!=="Folga")diasTrab++;
+var estMes=diasTrab*4.3;
+var horasEff=hm>0?hm/60:estMes*8;
+var vHora=f.sal/220;
+var fts=D.faltas.filter(function(a){return a.fid===f.id&&a.data.indexOf(mesAtual())!==-1});
+var diasFalta=0;
+for(var i=0;i<fts.length;i++)diasFalta+=fts[i].dias||1;
+var descFalta=diasFalta*(f.sal/30);
+var he=Math.max(0,horasEff-8*estMes);
+var vHE=he*vHora*1.5;
+var inss=f.sal*0.09;
+var vt=f.vt?f.sal*0.06:0;
+var liq=f.sal+vHE-inss-vt-descFalta;
+var adiant=f.adiant?liq*0.4:0;
+var saldo=liq-adiant;
+var h='<div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white mb-6">';
+h+='<p class="text-blue-100 text-sm">Meu Contracheque</p>';
+h+='<p class="text-xl font-bold mt-2">'+mesAtual()+'</p>';
+h+='</div>';
+h+='<div class="bg-white rounded-2xl shadow-sm p-5 mb-4">';
+h+='<div class="text-center border-b pb-3 mb-3">';
+h+='<p class="font-bold text-lg">'+D.cfg.nome+'</p>';
+h+='<p class="text-xs text-gray-500">Contracheque - '+mesAtual()+"</p></div>";
+h+='<div class="grid grid-cols-2 gap-2 text-xs mb-4">';
+h+='<p><b>Func:</b> '+f.nome+"</p>";
+h+='<p><b>Matr:</b> '+(f.mat||f.login)+"</p>";
+h+='<p><b>Cargo:</b> '+f.cargo+"</p>";
+h+='<p><b>CPF:</b> '+f.cpf+"</p></div>";
+h+='<p class="font-bold text-sm mb-1 text-green-700">PROVENTOS</p>';
+h+='<div class="text-sm space-y-1 mb-3">';
+h+='<div class="flex justify-between"><span>Salario Base</span><span>'+money(f.sal)+"</span></div>";
+h+='<div class="flex justify-between"><span>Horas ('+fmtH(Math.round(horasEff*60))+")</span><span>-</span></div>";
+if(he>0)h+='<div class="flex justify-between"><span>HE ('+he.toFixed(1)+"h)</span><span>"+money(vHE)+"</span></div>";
+h+='<div class="flex justify-between font-bold border-t pt-1"><span>Total</span><span>'+money(f.sal+vHE)+"</span></div></div>";
+h+='<p class="font-bold text-sm mb-1 text-red-700">DESCONTOS</p>';
+h+='<div class="text-sm space-y-1 mb-3">';
+h+='<div class="flex justify-between"><span>INSS (9%)</span><span>- '+money(inss)+"</span></div>";
+if(f.vt)h+='<div class="flex justify-between"><span>VT (6%)</span><span>- '+money(vt)+"</span></div>";
+if(diasFalta>0)h+='<div class="flex justify-between text-red-600"><span>Faltas ('+diasFalta+"d)</span><span>- "+money(descFalta)+"</span></div>";
+h+='<div class="flex justify-between font-bold border-t pt-1"><span>Total</span><span>- '+money(inss+vt+descFalta)+"</span></div></div>";
+h+='<div class="bg-gray-100 rounded-xl p-3 flex justify-between font-bold text-lg"><span>Liquido</span><span>'+money(liq)+"</span></div>";
+if(f.adiant){
+h+='<div class="mt-2 text-sm">';
+h+='<div class="flex justify-between"><span>Adiant. 15 (40%)</span><span>'+money(adiant)+"</span></div>";
+h+='<div class="flex justify-between font-bold text-green-700 border-t pt-1 mt-1"><span>Saldo</span><span>'+money(saldo)+"</span></div></div>";
+}
+h+="</div>";
+h+='<button id="bImp" class="w-full bg-gray-800 text-white py-4 rounded-xl font-bold"><i class="fas fa-print mr-2"></i>Imprimir</button>';
+document.getElementById("c").innerHTML=h;
+setTimeout(function(){
+document.getElementById("bImp").addEventListener("click",function(){window.print()});
+},0);
 }
 
 function fSolicitarChamado(){
@@ -261,22 +334,6 @@ sv();toast("Solicitacao enviada a portaria!");ir("ini");
 });
 document.getElementById("bVoltSol").addEventListener("click",function(){ir("ini")});
 },0);
-}
-
-function rIniComunicados(){
-var h="";
-h+='<div class="flex justify-between items-center mb-3">';
-h+='<h3 class="font-bold text-gray-800"><i class="fas fa-bell mr-2 text-yellow-500"></i>Comunicados</h3>';
-h+="</div>";
-h+='<div class="bg-white rounded-2xl shadow-sm divide-y">';
-if(!D.com.length)h+='<p class="p-4 text-sm text-gray-400">Nenhum.</p>';
-for(var i=0;i<D.com.length;i++){
-var c=D.com[i];
-h+='<div class="p-4"><p class="font-bold text-sm">'+c.tit+"</p>";
-h+='<p class="text-xs text-gray-500 mb-2">'+c.txt+"</p></div>";
-}
-h+="</div>";
-return h;
 }
 
 function fMsgPortaria(){

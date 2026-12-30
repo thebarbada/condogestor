@@ -103,10 +103,10 @@ h+='<h3 class="font-bold text-gray-800 mb-3">Reservas Aprovadas</h3>';
 var res=D.reservas.filter(function(r){return r.status==="aprovada"||!r.status}).sort(function(a,b){return(a.data+a.hora).localeCompare(b.data+b.hora)});
 if(!res.length)h+='<p class="text-sm text-gray-400">Nenhuma reserva aprovada.</p>';
 for(var i=0;i<res.length;i++){
-var r=res[i];var passada=r.data<hj();
-// Portaria/Gestor pode editar/cancelar sempre (exceto realizadas)
+var r=res[i];
+// CORREÇÃO: comparar como Date, não como string
+var passada=new Date(r.data+"T23:59:59")<new Date();
 var portariaPode=(U.p==="g"||U.p==="f")&&!passada;
-// Morador pode editar/cancelar as SUAS reservas (exceto realizadas)
 var moradorPode=(U.p==="m"&&r.apto===U.apto&&r.criadoPor==="Morador"&&!passada);
 h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3 '+(passada?"opacity-60":"")+'">';
 h+='<div class="flex justify-between items-start mb-2"><div>';
@@ -117,7 +117,6 @@ h+='<p class="text-xs text-gray-500">Reservado por: '+quem+"</p>";
 h+="</div>";
 if(U.p==="g"&&!passada)h+='<button data-delres="'+r.id+'" class="text-red-500 text-xs ml-2"><i class="fas fa-trash"></i></button>';
 h+="</div>";
-// Botões Editar/Cancelar para portaria E morador (nas suas próprias)
 if(portariaPode||moradorPode){
 h+='<div class="flex gap-2 mt-3">';
 h+='<button data-editarres="'+r.id+'" class="flex-1 text-xs bg-blue-50 text-blue-700 py-2 rounded-lg font-bold"><i class="fas fa-pen mr-1"></i>Editar</button>';
@@ -129,7 +128,7 @@ else h+='<p class="text-xs text-green-600 mt-2 font-bold">APROVADA</p>';
 h+="</div>";
 }
 
-// === SOLICITAÇÕES PENDENTES (apenas portaria/gestor vê e aprova) ===
+// === SOLICITAÇÕES PENDENTES (apenas portaria/gestor) ===
 var pendentes=D.reservas.filter(function(r){return r.status==="pendente"});
 if(pendentes.length&&(U.p==="g"||U.p==="f")){
 h+='<h3 class="font-bold text-gray-800 mb-3 mt-6"><i class="fas fa-clock mr-2 text-yellow-500"></i>Solicitacoes Pendentes ('+pendentes.length+')</h3>';
@@ -150,7 +149,7 @@ h+="</div></div>";
 }
 }
 
-// === MINHAS SOLICITAÇÕES (apenas morador vê as que ELE criou) ===
+// === MINHAS SOLICITAÇÕES (apenas morador) ===
 if(U.p==="m"){
 var minhas=D.reservas.filter(function(r){return r.apto===U.apto&&r.criadoPor==="Morador"});
 if(minhas.length){
@@ -166,8 +165,9 @@ h+='<p class="text-xs text-gray-500">'+r.data+" - "+r.hora+"</p>";
 h+="</div>";
 h+='<span class="text-[10px] px-2 py-1 rounded-full '+stCor+' font-bold">'+stTxt+'</span></div>';
 if(r.justificativa)h+='<p class="text-xs text-gray-600 mt-2"><b>Resposta:</b> '+r.justificativa+"</p>";
-// Morador pode editar/cancelar TODAS as suas reservas (exceto realizadas e recusadas)
-if(r.data>=hj()&&r.status!=="recusada"){
+// CORREÇÃO: comparar como Date
+var dataFutura=new Date(r.data+"T23:59:59")>=new Date();
+if(dataFutura&&r.status!=="recusada"){
 h+='<div class="flex gap-2 mt-3">';
 h+='<button data-editarres="'+r.id+'" class="flex-1 text-xs bg-blue-50 text-blue-700 py-2 rounded-lg font-bold"><i class="fas fa-pen mr-1"></i>Editar</button>';
 h+='<button data-cancelarres="'+r.id+'" class="flex-1 text-xs bg-red-50 text-red-700 py-2 rounded-lg font-bold"><i class="fas fa-times mr-1"></i>Cancelar</button>';
@@ -267,7 +267,6 @@ if(!/^\d{2}:\d{2}$/.test(hi)||!/^\d{2}:\d{2}$/.test(hf)){toast("Horario deve ser
 var conflito=D.reservas.filter(function(x){return x.id!==id&&x.area===area&&x.data===data&&x.status==="aprovada"&&((hi>=x.horaI&&hi<x.horaF)||(hf>x.horaI&&hf<=x.horaF))});
 if(conflito.length){toast("Conflito de horario!");return}
 r.area=area;r.data=data;r.hora=hi+"-"+hf;r.horaI=hi;r.horaF=hf;r.obs=obs;
-// Se editada pelo morador, volta para pendente
 if(U.p==="m"){r.status="pendente";r.justificativa=""}
 sv();toast("Reserva atualizada! Aguardando aprovacao da portaria.");ir("rs");
 });

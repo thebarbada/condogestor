@@ -313,7 +313,6 @@ h+='<div class="flex justify-between font-bold text-green-700 border-t pt-1 mt-1
 }
 h+="</div>";
 
-// Histórico completo do funcionário
 var ates=D.atestados.filter(function(a){return a.fid===f.id});
 var ftsAll=D.faltas.filter(function(a){return a.fid===f.id});
 var pts=D.pto.filter(function(x){return x.fid===f.id});
@@ -321,7 +320,6 @@ var pts=D.pto.filter(function(x){return x.fid===f.id});
 h+='<div class="bg-white rounded-2xl shadow-sm p-5 mb-4">';
 h+='<h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-history mr-2"></i>Meu Historico</h3>';
 
-// Atestados
 h+='<div class="mb-4">';
 h+='<p class="text-sm font-bold text-green-700 mb-2"><i class="fas fa-notes-medical mr-1"></i>Atestados ('+ates.length+')</p>';
 if(!ates.length)h+='<p class="text-xs text-gray-400">Nenhum atestado registrado.</p>';
@@ -329,11 +327,13 @@ for(var i=ates.length-1;i>=0;i--){
 h+='<div class="bg-green-50 p-2 rounded-lg mb-1">';
 h+='<p class="text-xs"><b>'+ates[i].data+'</b> - '+ates[i].tipo+' ('+ates[i].dias+' dia(s))</p>';
 if(ates[i].obs)h+='<p class="text-[10px] text-gray-600 mt-1">'+ates[i].obs+'</p>';
+if(ates[i].anexo){
+h+='<p class="text-[10px] text-blue-600 mt-1"><i class="fas fa-paperclip mr-1"></i><a href="'+ates[i].anexo+'" target="_blank" class="underline">Ver documento anexado</a></p>';
+}
 h+='</div>';
 }
 h+='</div>';
 
-// Faltas
 h+='<div class="mb-4">';
 h+='<p class="text-sm font-bold text-red-700 mb-2"><i class="fas fa-user-slash mr-1"></i>Faltas ('+ftsAll.length+')</p>';
 if(!ftsAll.length)h+='<p class="text-xs text-gray-400">Nenhuma falta registrada.</p>';
@@ -344,7 +344,6 @@ h+='</div>';
 }
 h+='</div>';
 
-// Ponto
 h+='<div>';
 h+='<p class="text-sm font-bold text-blue-700 mb-2"><i class="fas fa-clock mr-1"></i>Registros de Ponto ('+pts.length+')</p>';
 if(!pts.length)h+='<p class="text-xs text-gray-400">Nenhum registro.</p>';

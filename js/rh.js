@@ -119,18 +119,51 @@ document.getElementById("c").innerHTML=
 "<option>Atestado Medico</option><option>Atestado Odontologico</option><option>Declaracao</option><option>Licenca Maternidade</option>"+
 "</select>"+
 '<textarea id="aO" rows="2" placeholder="Obs..." class="w-full px-4 py-3 bg-white border rounded-xl"></textarea>'+
+'<div class="bg-blue-50 p-3 rounded-xl">'+
+'<label class="text-xs font-bold text-blue-800 block mb-2"><i class="fas fa-paperclip mr-1"></i>Anexar Documento (imagem ou PDF)</label>'+
+'<input id="aFile" type="file" accept="image/*,.pdf" class="w-full px-3 py-2 bg-white border rounded-lg text-sm">'+
+'<p class="text-[10px] text-gray-500 mt-1">Max 2MB. O arquivo sera salvo no navegador.</p>'+
+'<div id="previewArea" class="mt-2"></div>'+
+'</div>'+
 '<button id="bSA" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">Salvar</button>'+
 '<button id="bVA" class="w-full text-gray-500 py-2">Voltar</button>'+
 "</div>";
 setTimeout(function(){
+var fileInput=document.getElementById("aFile");
+var previewArea=document.getElementById("previewArea");
+fileInput.addEventListener("change",function(e){
+var file=e.target.files[0];
+if(!file)return;
+if(file.size>2*1024*1024){toast("Arquivo muito grande (max 2MB)");fileInput.value="";return}
+var reader=new FileReader();
+reader.onload=function(ev){
+previewArea.innerHTML='<p class="text-xs text-green-600"><i class="fas fa-check mr-1"></i>Arquivo carregado: '+file.name+'</p>';
+if(file.type.startsWith("image/")){
+previewArea.innerHTML+='<img src="'+ev.target.result+'" class="mt-2 max-w-full rounded-lg" style="max-height:150px">';
+}
+};
+reader.readAsDataURL(file);
+});
 document.getElementById("bSA").addEventListener("click",function(){
 var d=document.getElementById("aD").value;
 var q=parseInt(document.getElementById("aQ").value)||1;
 var t=document.getElementById("aT").value;
 var o=document.getElementById("aO").value;
 if(!d){toast("Data?");return}
-D.atestados.push({id:Date.now(),fid:fid,data:d,dias:q,tipo:t,obs:o,por:U.n});
-sv();toast("Registrado!");ir("rh");
+var fileInput=document.getElementById("aFile");
+var anexo=null;
+if(fileInput.files&&fileInput.files[0]){
+var reader=new FileReader();
+reader.onload=function(ev){
+anexo=ev.target.result;
+D.atestados.push({id:Date.now(),fid:fid,data:d,dias:q,tipo:t,obs:o,por:U.n,anexo:anexo,nomeArquivo:fileInput.files[0].name});
+sv();toast("Atestado registrado com anexo!");ir("rh");
+};
+reader.readAsDataURL(fileInput.files[0]);
+}else{
+D.atestados.push({id:Date.now(),fid:fid,data:d,dias:q,tipo:t,obs:o,por:U.n,anexo:null,nomeArquivo:""});
+sv();toast("Atestado registrado!");ir("rh");
+}
 });
 document.getElementById("bVA").addEventListener("click",function(){ir("rh")});
 },0);
@@ -171,17 +204,25 @@ var pts=D.pto.filter(function(x){return x.fid===fid});
 var h='<h2 class="font-bold text-lg mb-4">Historico - '+f.nome+"</h2>";
 h+='<div class="bg-white rounded-2xl shadow-sm p-4 mb-3"><h3 class="font-bold text-sm mb-2 text-green-700">Atestados ('+ates.length+")</h3>";
 if(!ates.length)h+='<p class="text-xs text-gray-400">Nenhum.</p>';
-for(var i=ates.length-1;i>=0;i--)h+='<p class="text-xs py-1 border-b last:border-0">'+ates[i].data+" - "+ates[i].tipo+" - "+ates[i].dias+"d</p>";
+for(var i=ates.length-1;i>=0;i--){
+h+='<div class="bg-green-50 p-2 rounded-lg mb-2">';
+h+='<p class="text-xs">'+ates[i].data+' - '+ates[i].tipo+' - '+ates[i].dias+'d</p>';
+if(ates[i].obs)h+='<p class="text-[10px] text-gray-600">'+ates[i].obs+'</p>';
+if(ates[i].anexo){
+h+='<p class="text-[10px] text-blue-600 mt-1"><a href="'+ates[i].anexo+'" target="_blank" class="underline"><i class="fas fa-paperclip mr-1"></i>Ver documento: '+ates[i].nomeArquivo+'</a></p>';
+}
+h+='</div>';
+}
 h+="</div>";
 h+='<div class="bg-white rounded-2xl shadow-sm p-4 mb-3"><h3 class="font-bold text-sm mb-2 text-red-700">Faltas ('+fts.length+")</h3>";
 if(!fts.length)h+='<p class="text-xs text-gray-400">Nenhuma.</p>';
-for(var i=fts.length-1;i>=0;i--)h+='<p class="text-xs py-1 border-b last:border-0">'+fts[i].data+" - "+fts[i].tipo+" - "+fts[i].dias+"d</p>";
+for(var i=fts.length-1;i>=0;i--)h+='<p class="text-xs py-1 border-b last:border-0">'+fts[i].data+' - '+fts[i].tipo+' - '+fts[i].dias+'d</p>';
 h+="</div>";
 h+='<div class="bg-white rounded-2xl shadow-sm p-4 mb-3"><h3 class="font-bold text-sm mb-2">Ponto ('+pts.length+")</h3>";
 if(!pts.length)h+='<p class="text-xs text-gray-400">Nenhum.</p>';
 for(var i=pts.length-1;i>=0;i--){
 var p=pts[i];
-h+='<p class="text-xs py-1 border-b last:border-0">'+p.d+" - "+(p.en||"-")+" / "+(p.sa||"-")+" - "+fmtH(calcHoras(p))+"</p>";
+h+='<p class="text-xs py-1 border-b last:border-0">'+p.d+' - '+(p.en||"-")+' / '+(p.sa||"-")+' - '+fmtH(calcHoras(p))+'</p>';
 }
 h+="</div>";
 h+='<button id="bVH" class="w-full bg-gray-200 text-gray-700 py-4 rounded-xl font-bold">Voltar</button>';

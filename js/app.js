@@ -71,7 +71,6 @@ if(bVol)bVol.addEventListener("click",function(){ir("ini")});
 }
 },0);
 }
-}
 
 function contNaoLidas(){
 var c=0;
@@ -314,19 +313,49 @@ h+='<div class="flex justify-between font-bold text-green-700 border-t pt-1 mt-1
 }
 h+="</div>";
 
-// Histórico do funcionário
+// Histórico completo do funcionário
 var ates=D.atestados.filter(function(a){return a.fid===f.id});
+var ftsAll=D.faltas.filter(function(a){return a.fid===f.id});
 var pts=D.pto.filter(function(x){return x.fid===f.id});
+
 h+='<div class="bg-white rounded-2xl shadow-sm p-5 mb-4">';
 h+='<h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-history mr-2"></i>Meu Historico</h3>';
-h+='<div class="mb-3"><p class="text-xs font-bold text-green-700 mb-2">Atestados ('+ates.length+')</p>';
+
+// Atestados
+h+='<div class="mb-4">';
+h+='<p class="text-sm font-bold text-green-700 mb-2"><i class="fas fa-notes-medical mr-1"></i>Atestados ('+ates.length+')</p>';
 if(!ates.length)h+='<p class="text-xs text-gray-400">Nenhum atestado registrado.</p>';
-for(var i=ates.length-1;i>=0;i--){h+='<p class="text-xs py-1 border-b last:border-0">'+ates[i].data+' - '+ates[i].tipo+' - '+ates[i].dias+'d</p>'}
+for(var i=ates.length-1;i>=0;i--){
+h+='<div class="bg-green-50 p-2 rounded-lg mb-1">';
+h+='<p class="text-xs"><b>'+ates[i].data+'</b> - '+ates[i].tipo+' ('+ates[i].dias+' dia(s))</p>';
+if(ates[i].obs)h+='<p class="text-[10px] text-gray-600 mt-1">'+ates[i].obs+'</p>';
 h+='</div>';
-h+='<div><p class="text-xs font-bold text-blue-700 mb-2">Ultimos Registros de Ponto ('+Math.min(5,pts.length)+')</p>';
+}
+h+='</div>';
+
+// Faltas
+h+='<div class="mb-4">';
+h+='<p class="text-sm font-bold text-red-700 mb-2"><i class="fas fa-user-slash mr-1"></i>Faltas ('+ftsAll.length+')</p>';
+if(!ftsAll.length)h+='<p class="text-xs text-gray-400">Nenhuma falta registrada.</p>';
+for(var i=ftsAll.length-1;i>=0;i--){
+h+='<div class="bg-red-50 p-2 rounded-lg mb-1">';
+h+='<p class="text-xs"><b>'+ftsAll[i].data+'</b> - '+ftsAll[i].tipo+' ('+ftsAll[i].dias+' dia(s))</p>';
+h+='</div>';
+}
+h+='</div>';
+
+// Ponto
+h+='<div>';
+h+='<p class="text-sm font-bold text-blue-700 mb-2"><i class="fas fa-clock mr-1"></i>Registros de Ponto ('+pts.length+')</p>';
 if(!pts.length)h+='<p class="text-xs text-gray-400">Nenhum registro.</p>';
-var ptsRecentes=pts.slice(-5).reverse();
-for(var i=0;i<ptsRecentes.length;i++){var p=ptsRecentes[i];h+='<p class="text-xs py-1 border-b last:border-0">'+p.d+' - '+(p.en||'-')+' / '+(p.sa||'-')+' - '+fmtH(calcHoras(p))+'</p>'}
+var ptsRecentes=pts.slice(-10).reverse();
+for(var i=0;i<ptsRecentes.length;i++){
+var p=ptsRecentes[i];
+h+='<div class="bg-blue-50 p-2 rounded-lg mb-1">';
+h+='<p class="text-xs"><b>'+p.d+'</b> - '+fmtH(calcHoras(p))+'</p>';
+h+='<p class="text-[10px] text-gray-600">Entrada: '+(p.en||'-')+' | Alm.S: '+(p.as||'-')+' | Alm.V: '+(p.av||'-')+' | Saida: '+(p.sa||'-')+'</p>';
+h+='</div>';
+}
 h+='</div></div>';
 
 h+='<button id="bImp" class="w-full bg-gray-800 text-white py-4 rounded-xl font-bold mb-3"><i class="fas fa-print mr-2"></i>Imprimir</button>';

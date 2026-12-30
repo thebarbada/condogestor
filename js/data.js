@@ -39,14 +39,14 @@ for(var i=1;i<=D.cfg.apt;i++){
 D.moradores.push({apto:String(i).padStart(3,"0"),
 nome:"Apto "+String(i).padStart(3,"0"),
 email:"",senha:"123456",app:false,ultimaAtiv:0,
-status:"ativo",redefSenha:true});
+status:"ativo",redefSenha:true,naoPerturbe:false});
 }
 }
 while(D.moradores.length<D.cfg.apt){
 D.moradores.push({apto:String(D.moradores.length+1)
 .padStart(3,"0"),nome:"Apto "+String(D.moradores.length+1)
 .padStart(3,"0"),email:"",senha:"123456",app:false,
-ultimaAtiv:0,status:"ativo",redefSenha:true});
+ultimaAtiv:0,status:"ativo",redefSenha:true,naoPerturbe:false});
 }
 }
 
@@ -87,7 +87,10 @@ return tot;
 function fmtH(min){var h=Math.floor(min/60),m=min%60;return h+"h"+("0"+m).slice(-2)}
 function money(v){return"R$ "+v.toFixed(2).replace(".",",")}
 function genCod(){return Math.floor(100000+Math.random()*900000).toString()}
-function isOnline(m){return m.ultimaAtiv&&(Date.now()-m.ultimaAtiv)<3600000}
+function isOnline(m){
+if(m.naoPerturbe)return false;
+return m.ultimaAtiv&&(Date.now()-m.ultimaAtiv)<3600000;
+}
 
 function toast(m){
 document.getElementById("tm").textContent=m;
@@ -120,10 +123,10 @@ var m=D.moradores[i];
 if(m.apto.toLowerCase()===u&&m.senha===s){
 if(m.status!=="ativo"){toast("Perfil "+m.status+". Contate a portaria.");return}
 if(m.redefSenha){
-U={p:"m",apto:m.apto,n:m.nome,email:m.email,senha:m.senha};
+U={p:"m",apto:m.apto,n:m.nome,email:m.email,senha:m.senha,naoPerturbe:m.naoPerturbe||false,bloqueados:m.bloqueados||[]};
 mostrarRedef();return;
 }
-U={p:"m",apto:m.apto,n:m.nome,email:m.email,senha:m.senha};
+U={p:"m",apto:m.apto,n:m.nome,email:m.email,senha:m.senha,naoPerturbe:m.naoPerturbe||false,bloqueados:m.bloqueados||[]};
 abrir();return;
 }
 }
@@ -232,7 +235,7 @@ if(D.func[i].id===U.id){D.func[i].senha=nova;U.senha=nova;sv();break}
 }
 else if(U.p==="m"){
 for(var i=0;i<D.moradores.length;i++){
-if(D.moradores[i].apto===U.apto){D.moradores[i].senha=nova;U.senha=nova;sv();break}
+if(D.moradores[i].apto===U.apto){D.moradores[i].senha=nova;D.moradores[i].redefSenha=false;U.senha=nova;sv();break}
 }
 }
 toast("Senha trocada!");voltarApp();

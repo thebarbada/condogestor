@@ -5,4 +5,8 @@ input,select,textarea{font-size:16px}
 .chat-msg.me{margin-left:auto;background:#2563eb;color:white;border-radius:18px 18px 4px 18px}
 .chat-msg.them{background:white;border-radius:18px 18px 18px 4px}
 .chat-msg.gestor{background:#7c3aed;color:white;border-radius:18px 18px 4px 18px}
+input[type="date"],input[type="time"]{
+  min-height:48px;
+  width:100%;
+}
 @media print{nav,header,#t{display:none!important}}

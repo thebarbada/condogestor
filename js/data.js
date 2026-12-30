@@ -12,11 +12,10 @@ esc:[{d:"Dia",h:"07:00-15:00"},{d:"Noite",h:"19:00-07:00"},
 {d:"Folga",h:""},{d:"Dia",h:"07:00-15:00"},
 {d:"Noite",h:"19:00-07:00"},{d:"Folga",h:""},{d:"Folga",h:""}]}],
 vag:[],vis:[],oco:[],com:[],
-mural:[{id:1,txt:"Bem-vindos! Use o mural para avisos.",
-autor:"Sistema",hora:"00:00",
+mural:[{id:1,txt:"Bem-vindos!",autor:"Sistema",hora:"00:00",
 data:new Date().toLocaleDateString("pt-BR")}],
 pto:[],msgs:[],reservas:[],chamados:[],atestados:[],
-faltas:[],moradores:[]
+faltas:[],moradores:[],solicitacoes:[]
 };
 }
 
@@ -61,6 +60,7 @@ if(!D.chamados)D.chamados=[];
 if(!D.atestados)D.atestados=[];
 if(!D.faltas)D.faltas=[];
 if(!D.reservas)D.reservas=[];
+if(!D.solicitacoes)D.solicitacoes=[];
 if(!D.cfg.areas)D.cfg.areas=["Salao de Festas","Churrasqueira","Quadra"];
 gMor();sv();
 }

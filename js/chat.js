@@ -155,8 +155,14 @@ h+='<p class="text-xs text-gray-500">'+m.nome+(on?" - Online":"")+"</p></div></d
 h+='<i class="fas fa-chevron-right text-gray-400"></i></button>';
 }
 h+="</div></div>";
-h+='<div class="bg-white rounded-2xl shadow-sm p-4"><h3 class="font-bold text-gray-800 mb-3">Configuracoes de Privacidade</h3>';
-h+='<button id="bBloqueados" class="w-full bg-gray-200 text-gray-700 py-3 rounded-xl font-bold"><i class="fas fa-ban mr-2"></i>Gerenciar Bloqueios</button>';
+h+='<div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl shadow-sm p-4 text-white">';
+h+='<h3 class="font-bold mb-3"><i class="fas fa-shield-alt mr-2"></i>Privacidade</h3>';
+var ndp=U.naoPerturbe?true:false;
+h+='<div class="flex justify-between items-center mb-3 bg-white/20 rounded-xl p-3">';
+h+='<div><p class="font-bold text-sm">Nao Perturbe</p><p class="text-xs opacity-80">Fica offline p/ outros moradores</p></div>';
+h+='<button id="bNDP" class="'+(ndp?"bg-red-500":"bg-green-500")+' text-white px-4 py-2 rounded-lg text-xs font-bold">'+(ndp?"ATIVADO":"DESATIVADO")+'</button>';
+h+='</div>';
+h+='<button id="bBloqueados" class="w-full bg-white/20 text-white py-3 rounded-xl font-bold"><i class="fas fa-ban mr-2"></i>Gerenciar Bloqueios ('+(U.bloqueados?U.bloqueados.length:0)+')</button>';
 h+='</div>';
 setTimeout(function(){
 var bs=document.querySelectorAll("[data-chat]");
@@ -166,6 +172,16 @@ for(var j=0;j<ds2.length;j++){ds2[j].addEventListener("click",function(){
 if(confirm("Apagar conversa?")){var ap=this.getAttribute("data-del");D.msgs=D.msgs.filter(function(m){return m.apto!==ap});sv();toast("Apagada");ir("msg")}
 })}
 document.getElementById("bBloqueados").addEventListener("click",function(){rBloqueados()});
+document.getElementById("bNDP").addEventListener("click",function(){
+if(!D.moradores)D.moradores=[];
+var meuMorador=D.moradores.filter(function(m){return m.apto===U.apto})[0];
+if(meuMorador){
+meuMorador.naoPerturbe=!meuMorador.naoPerturbe;
+U.naoPerturbe=meuMorador.naoPerturbe;
+sv();toast(meuMorador.naoPerturbe?"Nao Perturbe ATIVADO":"Nao Perturbe DESATIVADO");
+ir("msg");
+}
+});
 },0);
 return h;
 }
@@ -173,7 +189,7 @@ return h;
 function rBloqueados(){
 var bloqueados=U.bloqueados||[];
 var h='<h2 class="font-bold text-lg mb-4">Apartamentos Bloqueados</h2>';
-if(!bloqueados.length)h+='<p class="text-sm text-gray-500 mb-4">Nenhum apartamento bloqueado.</p>';
+if(!bloqueados.length)h+='<p class="text-sm text-gray-500 mb-4">Nenhum apartamento bloqueado. Toque em um contato abaixo para bloquear.</p>';
 for(var i=0;i<bloqueados.length;i++){
 var ap=bloqueados[i];
 h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3 flex justify-between items-center">';

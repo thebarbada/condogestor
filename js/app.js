@@ -158,9 +158,10 @@ h+='<div class="grid grid-cols-7 gap-1 bg-white rounded-2xl p-3 shadow-sm mb-6">
 h+=rIniComunicados();
 }
 setTimeout(function(){
-document.getElementById("bNM").addEventListener("click",function(){fMural(null)});
-var bnc=document.getElementById("bNC");
-if(bnc)bnc.addEventListener("click",fCom);
+var bNM=document.getElementById("bNM");
+if(bNM)bNM.addEventListener("click",function(){fMural(null)});
+var bNC=document.getElementById("bNC");
+if(bNC)bNC.addEventListener("click",fCom);
 var eds=document.querySelectorAll("[data-editm]");
 for(var j=0;j<eds.length;j++){eds[j].addEventListener("click",function(){fMural(parseInt(this.getAttribute("data-editm")))})}
 var dels=document.querySelectorAll("[data-delm]");

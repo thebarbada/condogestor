@@ -62,7 +62,6 @@ else c.innerHTML=rVg();
 else if(a==="vi")c.innerHTML=rVi();
 else if(a==="msg")c.innerHTML=rMsg();
 else if(a==="rs")c.innerHTML=rReservas();
-// Anexa eventos após renderizar
 setTimeout(function(){
 if(a==="rh"&&U.p==="f"){
 var bImp=document.getElementById("bImp");
@@ -71,6 +70,7 @@ var bVol=document.getElementById("bVol");
 if(bVol)bVol.addEventListener("click",function(){ir("ini")});
 }
 },0);
+}
 }
 
 function contNaoLidas(){
@@ -88,8 +88,6 @@ return c;
 
 function rIni(){
 var h="";
-
-// 1. PRIMEIRO: Saudação + Escala (para funcionário)
 if(U.p==="f"){
 var f=D.func.filter(function(x){return x.id===U.id})[0];
 var d=ds();var e=f.esc[d];
@@ -110,8 +108,6 @@ h+='<p class="text-xl font-bold mt-2">'+tr+"</p></div>";
 h+='<h3 class="font-bold text-gray-800 mb-3">Minha Escala</h3>';
 h+='<div class="grid grid-cols-7 gap-1 bg-white rounded-2xl p-3 shadow-sm mb-6">'+eh+"</div>";
 }
-
-// 2. DEPOIS: Reservas aprovadas
 var resF=D.reservas.filter(function(r){return r.data>=hj()&&(r.status==="aprovada"||!r.status)}).sort(function(a,b){return a.data.localeCompare(b.data)});
 if(resF.length){
 h+='<div class="bg-gradient-to-r from-pink-500 to-rose-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
@@ -121,13 +117,11 @@ var r=resF[i];
 h+='<div class="bg-white/20 rounded-xl p-3 mb-2">';
 h+='<p class="text-sm font-bold">'+r.area+"</p>";
 h+='<p class="text-xs opacity-90 mt-1">'+r.data+" - "+r.hora+"</p>";
-h+='<p class="text-xs opacity-75 mt-1">Apto '+r.apto+"</p>";
+h+='<p class="text-xs opacity-75 mt-1">Apto '+r.apto+(r.criadoPor?' • '+r.criadoPor:'')+"</p>";
 h+="</div>";
 }
 h+="</div>";
 }
-
-// 3. Chamados em andamento
 var ativos=D.chamados.filter(function(c){return c.status!=="resolvido"});
 if(ativos.length){
 h+='<div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
@@ -141,8 +135,6 @@ h+="</div>";
 }
 h+="</div>";
 }
-
-// 4. Solicitações pendentes (para gestor/porteiro)
 var solicitacoes=D.solicitacoes?D.solicitacoes.filter(function(s){return s.status==="pendente"}):[];
 if((U.p==="g"||U.p==="f")&&solicitacoes.length){
 h+='<div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
@@ -160,8 +152,6 @@ h+='</div></div>';
 }
 h+="</div>";
 }
-
-// 5. Minhas solicitações (para morador) - APENAS solicitações do morador
 var solicitacoesMorador=D.solicitacoes?D.solicitacoes.filter(function(s){return s.apto===U.apto&&s.criadoPor==="Morador"}):[];
 if(U.p==="m"&&solicitacoesMorador.length){
 h+='<div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
@@ -178,8 +168,6 @@ h+="</div>";
 }
 h+="</div>";
 }
-
-// 6. Mural de Avisos (visível para todos)
 h+='<div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<div class="flex justify-between items-center mb-3">';
 h+='<h3 class="font-bold text-lg"><i class="fas fa-bullhorn mr-2"></i>Mural de Avisos</h3>';
@@ -200,8 +188,6 @@ h+="</div>";
 h+="</div>";
 }
 h+="</div>";
-
-// 7. Comunicados
 h+='<div class="flex justify-between items-center mb-3">';
 h+='<h3 class="font-bold text-gray-800"><i class="fas fa-bell mr-2 text-yellow-500"></i>Comunicados</h3>';
 if(U.p==="g")h+='<button id="bNC" class="text-xs bg-yellow-500 text-white px-3 py-1 rounded-lg font-bold">Novo</button>';
@@ -216,8 +202,6 @@ if(c.resp)h+='<div class="bg-green-50 p-2 rounded-lg text-xs text-green-800"><b>
 h+="</div>";
 }
 h+="</div>";
-
-// 8. Chatbot (apenas morador)
 if(U.p==="m"){
 h+='<div class="bg-gradient-to-r from-teal-500 to-cyan-500 rounded-3xl p-5 text-white mb-6 shadow-lg mt-6">';
 h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-robot mr-2"></i>Como posso ajudar?</h3>';
@@ -228,8 +212,6 @@ h+='<button data-bot="msg" class="bg-white/20 rounded-xl p-3 text-center"><i cla
 h+='<button data-bot="chat" class="bg-white/20 rounded-xl p-3 text-center"><i class="fas fa-comments text-2xl mb-1"></i><p class="text-xs font-semibold">Falar c/ Portaria</p></button>';
 h+="</div></div>";
 }
-
-// Event listeners
 setTimeout(function(){
 var bNM=document.getElementById("bNM");
 if(bNM)bNM.addEventListener("click",function(){fMural(null)});
@@ -331,6 +313,22 @@ h+='<div class="flex justify-between"><span>Adiant. 15 (40%)</span><span>'+money
 h+='<div class="flex justify-between font-bold text-green-700 border-t pt-1 mt-1"><span>Saldo</span><span>'+money(saldo)+"</span></div></div>";
 }
 h+="</div>";
+
+// Histórico do funcionário
+var ates=D.atestados.filter(function(a){return a.fid===f.id});
+var pts=D.pto.filter(function(x){return x.fid===f.id});
+h+='<div class="bg-white rounded-2xl shadow-sm p-5 mb-4">';
+h+='<h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-history mr-2"></i>Meu Historico</h3>';
+h+='<div class="mb-3"><p class="text-xs font-bold text-green-700 mb-2">Atestados ('+ates.length+')</p>';
+if(!ates.length)h+='<p class="text-xs text-gray-400">Nenhum atestado registrado.</p>';
+for(var i=ates.length-1;i>=0;i--){h+='<p class="text-xs py-1 border-b last:border-0">'+ates[i].data+' - '+ates[i].tipo+' - '+ates[i].dias+'d</p>'}
+h+='</div>';
+h+='<div><p class="text-xs font-bold text-blue-700 mb-2">Ultimos Registros de Ponto ('+Math.min(5,pts.length)+')</p>';
+if(!pts.length)h+='<p class="text-xs text-gray-400">Nenhum registro.</p>';
+var ptsRecentes=pts.slice(-5).reverse();
+for(var i=0;i<ptsRecentes.length;i++){var p=ptsRecentes[i];h+='<p class="text-xs py-1 border-b last:border-0">'+p.d+' - '+(p.en||'-')+' / '+(p.sa||'-')+' - '+fmtH(calcHoras(p))+'</p>'}
+h+='</div></div>';
+
 h+='<button id="bImp" class="w-full bg-gray-800 text-white py-4 rounded-xl font-bold mb-3"><i class="fas fa-print mr-2"></i>Imprimir</button>';
 h+='<button id="bVol" class="w-full bg-gray-200 text-gray-700 py-4 rounded-xl font-bold">Voltar</button>';
 return h;

@@ -98,7 +98,7 @@ document.getElementById("bVV").addEventListener("click",function(){ir("vg")});
 function rReservas(){
 var h='<button id="bNRes" class="w-full bg-pink-600 text-white py-4 rounded-2xl font-bold mb-4"><i class="fas fa-calendar-plus mr-2"></i>Solicitar Reserva</button>';
 
-// Reservas aprovadas (ou sem status = aprovadas por compatibilidade)
+// Reservas aprovadas (visível para todos)
 h+='<h3 class="font-bold text-gray-800 mb-3">Reservas Aprovadas</h3>';
 var res=D.reservas.filter(function(r){return r.status==="aprovada"||!r.status}).sort(function(a,b){return(a.data+a.hora).localeCompare(b.data+b.hora)});
 if(!res.length)h+='<p class="text-sm text-gray-400">Nenhuma reserva aprovada.</p>';
@@ -108,7 +108,7 @@ h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3 '+(passada?"opacity-60":
 h+='<div class="flex justify-between items-start mb-2"><div>';
 h+='<p class="font-bold text-gray-800">'+r.area+"</p>";
 h+='<p class="text-xs text-gray-500">'+r.data+" - "+r.hora+"</p>";
-h+='<p class="text-xs text-gray-500">Apto '+r.apto+"</p>";
+h+='<p class="text-xs text-gray-500">Apto '+r.apto+(r.criadoPor?' • '+r.criadoPor:'')+"</p>";
 h+="</div>";
 if(U.p==="g"&&!passada)h+='<button data-delres="'+r.id+'" class="text-red-500 text-xs"><i class="fas fa-trash"></i></button>';
 h+="</div>";
@@ -138,9 +138,9 @@ h+="</div></div>";
 }
 }
 
-// Minhas solicitações (apenas morador vê)
+// Minhas solicitações (apenas morador vê - apenas as que ELE criou)
 if(U.p==="m"){
-var minhas=D.reservas.filter(function(r){return r.apto===U.apto});
+var minhas=D.reservas.filter(function(r){return r.apto===U.apto&&r.criadoPor==="Morador"});
 if(minhas.length){
 h+='<h3 class="font-bold text-gray-800 mb-3 mt-6">Minhas Solicitacoes</h3>';
 for(var i=0;i<minhas.length;i++){
@@ -230,8 +230,11 @@ if(!data||!hi||!hf){toast("Preencha data e horarios");return}
 if(!/^\d{2}:\d{2}$/.test(hi)||!/^\d{2}:\d{2}$/.test(hf)){toast("Horario deve ser HH:MM");return}
 var conflito=D.reservas.filter(function(r){return r.area===area&&r.data===data&&r.status==="aprovada"&&((hi>=r.horaI&&hi<r.horaF)||(hf>r.horaI&&hf<=r.horaF))});
 if(conflito.length){toast("Conflito de horario!");return}
-D.reservas.push({id:Date.now(),area:area,data:data,hora:hi+"-"+hf,horaI:hi,horaF:hf,apto:U.apto||"000",nome:U.n||"Morador",obs:obs,status:"pendente",justificativa:""});
-sv();toast("Solicitacao enviada a portaria! Aguarde aprovacao.");ir("rs");
+// Se for porteiro/gestor, aprova direto. Se for morador, fica pendente.
+var statusFinal=(U.p==="m")?"pendente":"aprovada";
+var criadoPor=(U.p==="m")?"Morador":(U.p==="g"?"Gestor":"Portaria");
+D.reservas.push({id:Date.now(),area:area,data:data,hora:hi+"-"+hf,horaI:hi,horaF:hf,apto:U.apto||"000",nome:U.n||"Morador",obs:obs,status:statusFinal,justificativa:"",criadoPor:criadoPor});
+sv();toast(statusFinal==="aprovada"?"Reserva criada e aprovada!":"Solicitacao enviada a portaria!");ir("rs");
 });
 document.getElementById("bVRes").addEventListener("click",function(){ir("rs")});
 },0);

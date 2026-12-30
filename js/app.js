@@ -324,13 +324,7 @@ h+='<div class="flex justify-between font-bold text-green-700 border-t pt-1 mt-1
 h+="</div>";
 h+='<button id="bImp" class="w-full bg-gray-800 text-white py-4 rounded-xl font-bold mb-3"><i class="fas fa-print mr-2"></i>Imprimir</button>';
 h+='<button id="bVol" class="w-full bg-gray-200 text-gray-700 py-4 rounded-xl font-bold">Voltar</button>';
-document.getElementById("c").innerHTML=h;
-setTimeout(function(){
-var bImp=document.getElementById("bImp");
-if(bImp)bImp.addEventListener("click",function(){window.print()});
-var bVol=document.getElementById("bVol");
-if(bVol)bVol.addEventListener("click",function(){ir("ini")});
-},0);
+return h;
 }
 
 function fSolicitarChamado(){

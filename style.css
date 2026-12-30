@@ -1,1 +1,8 @@
-
+body{font-family:system-ui,sans-serif;background:#f1f5f9}
+input,select,textarea{font-size:16px}
+.tab.active{color:#2563eb}
+.chat-msg{max-width:80%}
+.chat-msg.me{margin-left:auto;background:#2563eb;color:white;border-radius:18px 18px 4px 18px}
+.chat-msg.them{background:white;border-radius:18px 18px 18px 4px}
+.chat-msg.gestor{background:#7c3aed;color:white;border-radius:18px 18px 4px 18px}
+@media print{nav,header,#t{display:none!important}}

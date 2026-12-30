@@ -1,3 +1,41 @@
+function rVgMorador(){
+var h='<div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-3xl p-5 text-white mb-6 shadow-lg">';
+h+='<h3 class="font-bold text-lg mb-2"><i class="fas fa-info-circle mr-2"></i>Mapa de Vagas</h3>';
+h+='<p class="text-sm opacity-90">Visualizacao em tempo real. Para alterar, fale com a portaria.</p>';
+h+='</div>';
+h+='<div class="flex gap-2 mb-4 overflow-x-auto pb-2">';
+h+='<span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span>';
+h+='<span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>Morador</span>';
+h+='<span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></span>Visitante</span>';
+h+="</div>";
+h+='<div class="grid grid-cols-3 gap-3">';
+for(var i=0;i<D.vag.length;i++){
+var v=D.vag[i];
+var co=v.st==="livre"?"bg-green-500":(v.st==="morador"?"bg-blue-500":"bg-yellow-500");
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm text-center relative overflow-hidden">';
+h+='<div class="absolute top-0 left-0 right-0 h-1 '+co+'"></div>';
+h+='<p class="text-lg font-bold mt-1">'+v.nome+"</p>";
+h+='<p class="text-[10px] text-gray-500 mt-2 uppercase font-semibold">'+v.st+"</p>";
+if(v.res)h+='<p class="text-[9px] text-blue-600 mt-1">'+v.res+"</p>";
+h+="</div>";
+}
+h+="</div>";
+var livres=D.vag.filter(function(v){return v.st==="livre"}).length;
+var ocup=D.vag.filter(function(v){return v.st!=="livre"}).length;
+h+='<div class="bg-white rounded-2xl shadow-sm p-4 mt-6">';
+h+='<h3 class="font-bold text-gray-800 mb-3">Resumo</h3>';
+h+='<div class="grid grid-cols-3 gap-3 text-center">';
+h+='<div><p class="text-2xl font-bold text-green-600">'+livres+"</p><p class=\"text-xs text-gray-500\">Livres</p></div>";
+h+='<div><p class="text-2xl font-bold text-blue-600">'+ocup+"</p><p class=\"text-xs text-gray-500\">Ocupadas</p></div>";
+h+='<div><p class="text-2xl font-bold text-gray-600">'+D.vag.length+"</p><p class=\"text-xs text-gray-500\">Total</p></div>";
+h+="</div></div>";
+h+='<button id="bChatVaga" class="w-full bg-teal-600 text-white py-4 rounded-2xl font-bold mt-4"><i class="fas fa-comments mr-2"></i>Falar com a Portaria sobre vaga</button>';
+setTimeout(function(){
+document.getElementById("bChatVaga").addEventListener("click",function(){ir("msg")});
+},0);
+return h;
+}
+
 function rVg(){
 var h='<div class="flex gap-2 mb-4 overflow-x-auto pb-2">';
 h+='<span class="flex items-center text-xs bg-white px-3 py-2 rounded-full shadow-sm whitespace-nowrap"><span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>Livre</span>';
@@ -88,10 +126,15 @@ document.getElementById("c").innerHTML=
 '<h2 class="font-bold text-lg mb-4">Solicitar Reserva</h2>'+
 '<div class="space-y-3">'+
 '<select id="rArea" class="w-full px-4 py-3 bg-white border rounded-xl">'+opts+"</select>"+
-'<input id="rData" type="date" min="'+hoje+'" class="w-full px-4 py-3 bg-white border rounded-xl">'+
+'<div class="bg-blue-50 p-3 rounded-xl mb-2">'+
+'<label class="text-xs font-semibold text-blue-800 block mb-1">Data da reserva</label>'+
+'<input id="rData" type="date" min="'+hoje+'" class="w-full px-3 py-2 bg-white border rounded-lg">'+
+'</div>'+
 '<div class="grid grid-cols-2 gap-3">'+
-'<input id="rHoraI" type="time" class="px-4 py-3 bg-white border rounded-xl">'+
-'<input id="rHoraF" type="time" class="px-4 py-3 bg-white border rounded-xl">'+
+'<div class="bg-blue-50 p-3 rounded-xl"><label class="text-xs font-semibold text-blue-800 block mb-1">Inicio</label>'+
+'<input id="rHoraI" type="time" class="w-full px-3 py-2 bg-white border rounded-lg"></div>'+
+'<div class="bg-blue-50 p-3 rounded-xl"><label class="text-xs font-semibold text-blue-800 block mb-1">Fim</label>'+
+'<input id="rHoraF" type="time" class="w-full px-3 py-2 bg-white border rounded-lg"></div>'+
 "</div>"+
 '<input id="rObs" placeholder="Observacoes (opcional)" class="w-full px-4 py-3 bg-white border rounded-xl">'+
 '<button id="bSRes" class="w-full bg-pink-600 text-white py-4 rounded-xl font-bold">Solicitar</button>'+
@@ -191,6 +234,7 @@ document.getElementById("bVC2").addEventListener("click",function(){ir("ch")});
 
 function rPt(){
 var f=D.func.filter(function(x){return x.id===U.id})[0];
+if(!f){return '<p class="text-center text-gray-500 py-10">Perfil nao encontrado.</p>'}
 var p=D.pto.filter(function(x){return x.fid===f.id&&x.d===hj()})[0]||{};
 var sc=sv2?"":"filter:blur(6px)";
 var h='<div class="bg-white p-6 rounded-3xl shadow-sm text-center mb-6">';

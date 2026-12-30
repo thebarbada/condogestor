@@ -67,6 +67,7 @@ var m=D.msgs[i];
 if(!m.lido){
 if(U.p==="g"&&m.apto.indexOf("func_")===0&&m.de!=="Gestor")c++;
 else if(U.p==="f"&&m.apto.indexOf("func_")===-1&&m.de!=="Portaria"&&m.de!=="Gestor")c++;
+else if(U.p==="m"&&m.de!=="Morador (Apto "+U.apto+")")c++;
 }
 }
 return c;
@@ -102,8 +103,7 @@ h+="</div>";
 h+="</div>";
 }
 var solicitacoes=D.solicitacoes?D.solicitacoes.filter(function(s){return s.status==="pendente"}):[];
-if(U.p==="g"||U.p==="f"){
-if(solicitacoes.length){
+if((U.p==="g"||U.p==="f")&&solicitacoes.length){
 h+='<div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-inbox mr-2"></i>Solicitacoes Pendentes ('+solicitacoes.length+')</h3>';
 for(var i=0;i<solicitacoes.length;i++){
@@ -119,11 +119,24 @@ h+='</div></div>';
 }
 h+="</div>";
 }
+var solicitacoesMorador=D.solicitacoes?D.solicitacoes.filter(function(s){return s.apto===U.apto&&s.status==="pendente"}):[];
+if(U.p==="m"&&solicitacoesMorador.length){
+h+='<div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-3xl p-5 text-white mb-6 shadow-lg">';
+h+='<h3 class="font-bold text-lg mb-3"><i class="fas fa-clock mr-2"></i>Suas Solicitacoes Pendentes</h3>';
+for(var i=0;i<solicitacoesMorador.length;i++){
+var s=solicitacoesMorador[i];
+h+='<div class="bg-white/20 rounded-xl p-3 mb-2">';
+h+='<p class="text-sm font-bold">'+s.tipo+'</p>';
+h+='<p class="text-xs opacity-90 mt-1">'+s.desc+'</p>';
+h+='<p class="text-xs opacity-75 mt-1">Aguardando portaria...</p>';
+h+="</div>";
+}
+h+="</div>";
 }
 h+='<div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-5 text-white mb-6 shadow-lg">';
 h+='<div class="flex justify-between items-center mb-3">';
 h+='<h3 class="font-bold text-lg"><i class="fas fa-bullhorn mr-2"></i>Mural de Avisos</h3>';
-h+='<button id="bNM" class="text-xs bg-white text-purple-700 px-3 py-1 rounded-lg font-bold">Novo</button>';
+if(U.p==="g"||U.p==="f")h+='<button id="bNM" class="text-xs bg-white text-purple-700 px-3 py-1 rounded-lg font-bold">Novo</button>';
 h+="</div>";
 if(!D.mural.length)h+='<p class="text-sm opacity-80">Nenhum aviso.</p>';
 for(var i=D.mural.length-1;i>=Math.max(0,D.mural.length-5);i--){
@@ -131,10 +144,13 @@ var m=D.mural[i];
 h+='<div class="bg-white/20 rounded-xl p-3 mb-2 relative">';
 h+='<p class="text-sm font-semibold pr-16">'+m.txt+"</p>";
 h+='<p class="text-xs opacity-70 mt-1">'+m.autor+" - "+m.data+" "+m.hora+"</p>";
+if(U.p==="g"||U.p==="f"){
 h+='<div class="absolute top-2 right-2 flex gap-1">';
 h+='<button data-editm="'+m.id+'" class="w-7 h-7 bg-white/30 rounded-lg"><i class="fas fa-pen text-xs"></i></button>';
 h+='<button data-delm="'+m.id+'" class="w-7 h-7 bg-white/30 rounded-lg"><i class="fas fa-trash text-xs"></i></button>';
-h+="</div></div>";
+h+="</div>";
+}
+h+="</div>";
 }
 h+="</div>";
 h+='<div class="flex justify-between items-center mb-3">';
@@ -197,7 +213,9 @@ var aprovs=document.querySelectorAll("[data-aprovar]");
 for(var j=0;j<aprovs.length;j++){aprovs[j].addEventListener("click",function(){
 var id=parseInt(this.getAttribute("data-aprovar"));
 var s=D.solicitacoes.filter(function(x){return x.id===id})[0];
-if(s){s.status="aprovada";sv();toast("Aprovada! A portaria entrara em contato.");ir("ini")}
+if(s){s.status="aprovada";var proto="CH-"+("00"+(D.chamados.length+1)).slice(-3);
+D.chamados.push({id:Date.now(),proto:proto,tipo:s.tipo,desc:s.desc+" (Solicitado por Apto "+s.apto+")",contato:"-",protocoloComp:"",previsao:"",status:"aberto",criadoPor:"Portaria",criadoEm:hj()+" "+ag(),resolucao:"",resolvidoEm:""});
+sv();toast("Aprovada! Chamado "+proto+" aberto.");ir("ini")}
 })}
 var recuss=document.querySelectorAll("[data-recusar]");
 for(var j=0;j<recuss.length;j++){recuss[j].addEventListener("click",function(){
@@ -211,7 +229,10 @@ var op=this.getAttribute("data-bot");
 if(op==="rs")ir("rs");
 else if(op==="ch")fSolicitarChamado();
 else if(op==="msg")fMsgPortaria();
-else if(op==="chat")ir("msg");
+else if(op==="chat"){
+D.msgs.push({id:Date.now(),apto:"func_portaria",txt:"Ola, gostaria de falar com a portaria.",hora:ag(),data:hj(),de:"Morador (Apto "+U.apto+")",lido:false});
+sv();toast("Mensagem enviada a portaria!");ir("msg");
+}
 })}
 },0);
 return h;
@@ -270,7 +291,7 @@ setTimeout(function(){
 document.getElementById("bEnvMsg").addEventListener("click",function(){
 var t=document.getElementById("msgP").value.trim();
 if(!t){toast("Escreva");return}
-D.msgs.push({id:Date.now(),apto:U.apto,txt:t,hora:ag(),data:hj(),de:"Morador (Apto "+U.apto+")",lido:false});
+D.msgs.push({id:Date.now(),apto:"func_portaria",txt:t,hora:ag(),data:hj(),de:"Morador (Apto "+U.apto+")",lido:false});
 sv();toast("Enviada!");ir("ini");
 });
 document.getElementById("bVoltMsg").addEventListener("click",function(){ir("ini")});

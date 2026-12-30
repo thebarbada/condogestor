@@ -98,8 +98,8 @@ document.getElementById("bVV").addEventListener("click",function(){ir("vg")});
 function rReservas(){
 var h='<button id="bNRes" class="w-full bg-pink-600 text-white py-4 rounded-2xl font-bold mb-4"><i class="fas fa-calendar-plus mr-2"></i>Solicitar Reserva</button>';
 h+='<h3 class="font-bold text-gray-800 mb-3">Reservas Agendadas</h3>';
-var res=D.reservas.sort(function(a,b){return(a.data+a.hora).localeCompare(b.data+b.hora)});
-if(!res.length)h+='<p class="text-sm text-gray-400">Nenhuma reserva.</p>';
+var res=D.reservas.filter(function(r){return r.status==="aprovada"}).sort(function(a,b){return(a.data+a.hora).localeCompare(b.data+b.hora)});
+if(!res.length)h+='<p class="text-sm text-gray-400">Nenhuma reserva aprovada.</p>';
 for(var i=0;i<res.length;i++){
 var r=res[i];var passada=r.data<hj();
 h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3 '+(passada?"opacity-60":"")+'">';
@@ -113,11 +113,47 @@ h+="</div>";
 if(passada)h+='<p class="text-xs text-gray-400 mt-2">Realizada</p>';
 h+="</div>";
 }
+var pendentes=D.reservas.filter(function(r){return r.status==="pendente"});
+if(pendentes.length&&(U.p==="g"||U.p==="f")){
+h+='<h3 class="font-bold text-gray-800 mb-3 mt-6">Solicitacoes Pendentes ('+pendentes.length+')</h3>';
+for(var i=0;i<pendentes.length;i++){
+var r=pendentes[i];
+h+='<div class="bg-white p-4 rounded-2xl shadow-sm mb-3 border-l-4 border-yellow-500">';
+h+='<div class="flex justify-between items-start mb-2"><div>';
+h+='<p class="font-bold text-gray-800">'+r.area+'</p>';
+h+='<p class="text-xs text-gray-500">'+r.data+" - "+r.hora+"</p>";
+h+='<p class="text-xs text-gray-500">Apto '+r.apto+'</p>';
+h+="</div>";
+h+='<span class="text-[10px] px-2 py-1 rounded-full bg-yellow-100 text-yellow-700 font-bold">PENDENTE</span></div>';
+if(r.obs)h+='<p class="text-xs text-gray-500 mt-2">Obs: '+r.obs+"</p>";
+h+='<div class="flex gap-2 mt-3">';
+h+='<button data-aprovarres="'+r.id+'" class="flex-1 text-xs bg-green-50 text-green-700 py-2 rounded-lg font-bold">Aprovar</button>';
+h+='<button data-recusarres="'+r.id+'" class="flex-1 text-xs bg-red-50 text-red-700 py-2 rounded-lg font-bold">Recusar</button>';
+h+="</div></div>";
+}
+}
 setTimeout(function(){
 document.getElementById("bNRes").addEventListener("click",fReserva);
 var dels=document.querySelectorAll("[data-delres]");
 for(var j=0;j<dels.length;j++){dels[j].addEventListener("click",function(){
 if(confirm("Cancelar?")){var id=parseInt(this.getAttribute("data-delres"));D.reservas=D.reservas.filter(function(x){return x.id!==id});sv();toast("Cancelada");ir("rs")}
+})}
+var aprovs=document.querySelectorAll("[data-aprovarres]");
+for(var j=0;j<aprovs.length;j++){aprovs[j].addEventListener("click",function(){
+var id=parseInt(this.getAttribute("data-aprovarres"));
+var r=D.reservas.filter(function(x){return x.id===id})[0];
+if(r){r.status="aprovada";sv();toast("Reserva aprovada!");ir("rs")}
+})}
+var recuss=document.querySelectorAll("[data-recusarres]");
+for(var j=0;j<recuss.length;j++){recuss[j].addEventListener("click",function(){
+var id=parseInt(this.getAttribute("data-recusarres"));
+var r=D.reservas.filter(function(x){return x.id===id})[0];
+if(r){
+var justificativa=prompt("Justificativa da recusa:");
+if(!justificativa){toast("Informe a justificativa");return}
+r.status="recusada";r.justificativa=justificativa;
+sv();toast("Reserva recusada.");ir("rs");
+}
 })}
 },0);
 return h;
@@ -129,6 +165,7 @@ var opts="";
 for(var i=0;i<D.cfg.areas.length;i++)opts+="<option>"+D.cfg.areas[i]+"</option>";
 document.getElementById("c").innerHTML=
 '<h2 class="font-bold text-lg mb-4">Solicitar Reserva</h2>'+
+'<p class="text-sm text-gray-500 mb-4">Sua solicitacao sera avaliada pela portaria.</p>'+
 '<div class="space-y-3">'+
 '<select id="rArea" class="w-full px-4 py-3 bg-white border rounded-xl">'+opts+"</select>"+
 '<div class="bg-blue-50 p-3 rounded-xl mb-2">'+
@@ -142,7 +179,7 @@ document.getElementById("c").innerHTML=
 '<input id="rHoraF" type="text" placeholder="18:00" maxlength="5" class="w-full px-3 py-2 bg-white border rounded-lg"></div>'+
 "</div>"+
 '<input id="rObs" placeholder="Observacoes (opcional)" class="w-full px-4 py-3 bg-white border rounded-xl">'+
-'<button id="bSRes" class="w-full bg-pink-600 text-white py-4 rounded-xl font-bold">Solicitar</button>'+
+'<button id="bSRes" class="w-full bg-pink-600 text-white py-4 rounded-xl font-bold">Enviar Solicitacao</button>'+
 '<button id="bVRes" class="w-full text-gray-500 py-2">Voltar</button>'+
 "</div>";
 setTimeout(function(){
@@ -164,10 +201,10 @@ var hf=document.getElementById("rHoraF").value;
 var obs=document.getElementById("rObs").value;
 if(!data||!hi||!hf){toast("Preencha data e horarios");return}
 if(!/^\d{2}:\d{2}$/.test(hi)||!/^\d{2}:\d{2}$/.test(hf)){toast("Horario deve ser HH:MM");return}
-var conflito=D.reservas.filter(function(r){return r.area===area&&r.data===data&&((hi>=r.horaI&&hi<r.horaF)||(hf>r.horaI&&hf<=r.horaF))});
+var conflito=D.reservas.filter(function(r){return r.area===area&&r.data===data&&r.status==="aprovada"&&((hi>=r.horaI&&hi<r.horaF)||(hf>r.horaI&&hf<=r.horaF))});
 if(conflito.length){toast("Conflito de horario!");return}
-D.reservas.push({id:Date.now(),area:area,data:data,hora:hi+"-"+hf,horaI:hi,horaF:hf,apto:U.apto||"000",nome:U.n||"Morador",obs:obs,status:"pendente"});
-sv();toast("Reserva solicitada!");ir("rs");
+D.reservas.push({id:Date.now(),area:area,data:data,hora:hi+"-"+hf,horaI:hi,horaF:hf,apto:U.apto||"000",nome:U.n||"Morador",obs:obs,status:"pendente",justificativa:""});
+sv();toast("Solicitacao enviada a portaria!");ir("rs");
 });
 document.getElementById("bVRes").addEventListener("click",function(){ir("rs")});
 },0);
